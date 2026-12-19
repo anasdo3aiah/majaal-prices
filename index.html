@@ -839,7 +839,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v13</span>
+    <span class="drawer__ver" id="buildVer">v14</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -945,7 +945,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v13</span>
+      <span class="gate__ver">v14</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -955,7 +955,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v13</div>
+    <div class="gate__foot">مجال — عرض سعر · v14</div>
   </form>
 </div>
 
@@ -3266,7 +3266,7 @@ function applyRoleUI() {
   const note = document.getElementById('catNote');
   if (note && admin) note.style.display = 'none';
   const bv = document.getElementById('buildVer');
-  if (bv) { const stamp = (bv.textContent || '').trim(); bv.textContent = (stamp ? stamp + ' · ' : '') + ME; }
+  if (bv) { if (!bv.dataset.base) bv.dataset.base = (bv.textContent || '').trim(); bv.textContent = (bv.dataset.base ? bv.dataset.base + ' · ' : '') + ME; }
   const bs = document.getElementById('btnSettings');
   if (bs) {
     bs.hidden = !admin;
