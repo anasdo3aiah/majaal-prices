@@ -1,0 +1,18 @@
+{
+  "name": "مجال برايس — عروض أسعار",
+  "short_name": "مجال برايس",
+  "description": "أداة مجال لبناء عروض الأسعار وطباعتها PDF.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f1ec",
+  "theme_color": "#0b1f33",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
