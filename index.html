@@ -917,7 +917,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v26</span>
+    <span class="drawer__ver" id="buildVer">v27</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1028,7 +1028,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v26</span>
+      <span class="gate__ver">v27</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1059,6 +1059,10 @@ const DIVISIONS = ['سوشيال ميديا', 'كودينج ومواقع', 'من
 // ترتيب الكتالوج ومجموعاته جايين من خانة order/group في البيانات (اتظبطوا في _build.py).
 // عشان تغيّر الترتيب: عدّل جدول PICKER في _build.py وابني تاني — مفيش ترتيب مكتوب في الـ HTML.
 CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
+
+/* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
+   الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
+const BUILD_ID = 'v27';
 
 const BRAND = {
   name: 'مجال',
@@ -3361,26 +3365,59 @@ function init() {
   if (!state.no) state.no = nextQuoteNo();
   renderAll();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    /* نسخة جديدة من الـ service worker بتاخد مكان القديمة فورًا، والصفحة بتتحدث لوحدها
-       مرة واحدة بس — ومش وقت الطباعة — عشان المستخدم ما يعملش أي خطوة يدوية */
+    /* النسخة الجديدة توصل لوحدها، من غير أي خطوة من المستخدم:
+       ١. الـ worker الجديد بيسيطر فورًا، وبيخلّي كل نافذة مفتوحة تعيد التحميل — حتى لو الصفحة القديمة
+          مفيهاش الكود اللي تحت ده (الأبلكيشن المثبّت على الموبايل بيفضل مفتوح أيام).
+       ٢. والصفحة نفسها بتسأل version.json كل دقيقة ولما ترجع للمقدمة، ولو الرقم اتغيّر بتعمل ريفريش. */
     const hadController = !!navigator.serviceWorker.controller;
     let swReloaded = false;
+    let swReg = null;
+
+    const doReload = () => {
+      if (typeof printing !== 'undefined' && printing) { pendingReload = true; return; }
+      location.reload();
+    };
+
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadController || swReloaded) return;
       swReloaded = true;
-      if (printing) { pendingReload = true; return; }
-      location.reload();
+      doReload();
     });
-    let swReg = null;
+
     const checkUpdate = () => { if (swReg) swReg.update().catch(() => {}); };
-    window.addEventListener('load', () => {
+
+    /* محاولتين على الأكثر في الجلسة: لو السيرفر لسه بيوزّع القديم ما يبقاش فيه ريفريش في لوب */
+    const buildPoll = async () => {
+      try {
+        const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j || !j.build || j.build === BUILD_ID) { try { sessionStorage.removeItem('mp_upd_tries'); } catch (e) {} return; }
+        if (swReloaded) return;
+        let tries = 0;
+        try { tries = Number(sessionStorage.getItem('mp_upd_tries') || 0) || 0; } catch (e) {}
+        if (tries >= 2) return;
+        try { sessionStorage.setItem('mp_upd_tries', String(tries + 1)); } catch (e) {}
+        checkUpdate();
+        setTimeout(doReload, 600);
+      } catch (e) { /* مفيش شبكة — نحاول تاني بعد شوية */ }
+    };
+
+    const startSW = () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-        .then(reg => { swReg = reg; checkUpdate(); })
+        .then(reg => { swReg = reg; checkUpdate(); setTimeout(buildPoll, 4000); })
         .catch(() => {});
-    });
-    /* كمان كل شوية، ولما يرجع للتطبيق: عشان النسخة القديمة ما تفضلش مفتوحة */
+    };
+    /* لازم نسجّل على طول لو الصفحة خلصت تحميل قبل ما نوصل هنا (الدخول على سوبابيز بياخد وقت،
+       وساعات حدث load بيكون عدّى — وده كان بيخلّي الـ worker ما يتسجّلش خالص) */
+    if (document.readyState === 'complete') startSW();
+    else window.addEventListener('load', startSW);
+    /* فحص الـ worker كل ١٠ دقايق، وفحص رقم النسخة كل دقيقة */
     setInterval(checkUpdate, 10 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+    setInterval(buildPoll, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); buildPoll(); } });
+    window.addEventListener('focus', buildPoll);
+    window.addEventListener('pageshow', buildPoll);
   }
   if (document.fonts) document.fonts.ready.then(() => fitSheet());
 }
