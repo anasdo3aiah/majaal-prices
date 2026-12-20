@@ -887,7 +887,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v17</span>
+    <span class="drawer__ver" id="buildVer">v18</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -998,7 +998,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v17</span>
+      <span class="gate__ver">v18</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1008,7 +1008,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v17</div>
+    <div class="gate__foot">مجال — عرض سعر · v18</div>
   </form>
 </div>
 
@@ -1141,6 +1141,13 @@ const MGMT_META = 'SM-001', MGMT_ONE = 'SM-005', MGMT_ADD = 'SM-002', MGMT_ADD_M
 const MGMT_OWN_OTHER = 'SM-007', MGMT_OWN_META = 'SM-008';
 /* إدارة الإعلانات: حملة 10 أيام (MB-001) أو إدارة شهرية (SM-010) — واحدة بس */
 const ADS_CAMPAIGN = 'MB-001', ADS_MONTHLY = 'SM-010';
+/* نفس الاتنين لكن لمنصة إضافية: بيظهروا بعد ما يختار «إدارة منصة إضافية» (SM-002) */
+const ADS_CAMPAIGN_X = 'MB-002', ADS_MONTHLY_X = 'SM-011', EXTRA_PLATFORM = 'SM-002';
+const EXTRA_ONLY = [ADS_CAMPAIGN_X, ADS_MONTHLY_X];
+const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
+const extraPlatformReady = () => !!lineByCode(EXTRA_PLATFORM);
+/* البنود اللي بتظهر في الكتالوج دلوقتي */
+const visibleCatalogue = () => CATALOGUE.filter(c => !isExtraOnly(c.code) || extraPlatformReady());
 
 function lineByCode(code) { return state.lines.find(l => l.code === code && !isPackageLine(l)); }
 
@@ -1154,6 +1161,9 @@ function addBlockedReason(code) {
     if (packageHasCode(ADS_MONTHLY)) return 'الباقة فيها الإدارة الشهرية';
   }
   if (code === ADS_MONTHLY && lineByCode(ADS_CAMPAIGN)) return 'مش مع حملة الـ10 أيام';
+  if (isExtraOnly(code) && !extraPlatformReady()) return 'محتاج إدارة منصة إضافية الأول';
+  if (code === ADS_CAMPAIGN_X && lineByCode(ADS_MONTHLY_X)) return 'مش مع الإدارة الشهرية';
+  if (code === ADS_MONTHLY_X && lineByCode(ADS_CAMPAIGN_X)) return 'مش مع حملة الـ10 أيام';
   if (code === MGMT_ADD_META || code === MGMT_OWN_META) {
     if (hasMeta) return 'ميتا متدارة بالفعل';
     if (!hasOne) return 'محتاج إدارة منصة واحدة الأول';
@@ -1372,7 +1382,8 @@ function nextQuoteNo() {
 function renderTabs() {
   const all = ['الكل', ...DIVISIONS];
   $('#tabs').innerHTML = all.map(d => {
-    const n = d === 'الكل' ? CATALOGUE.length + 1 : CATALOGUE.filter(c => c.division === d).length;
+    const vis = visibleCatalogue();
+    const n = d === 'الكل' ? vis.length + 1 : vis.filter(c => c.division === d).length;
     return `<button class="tab" type="button" role="tab" data-div="${esc(d)}" aria-selected="${d === ui.division}">${esc(d)}<span class="tab__n">${n}</span></button>`;
   }).join('');
 }
@@ -1447,7 +1458,7 @@ function renderCatalogue() {
   const q = ui.search.trim().toLowerCase();
   const box = $('#catalogue');
   const showPkg = (ui.division === 'الكل' || ui.division === PACKAGE.division) && matches(PACKAGE, q);
-  const rows = CATALOGUE.filter(c => (ui.division === 'الكل' || c.division === ui.division) && matches(c, q));
+  const rows = visibleCatalogue().filter(c => (ui.division === 'الكل' || c.division === ui.division) && matches(c, q));
 
   const pkgCard = showPkg ? `
     <div class="cat cat--pkg" style="background:#fbf7ee;border:1px solid #ecdcbb;border-radius:12px;padding:12px;margin-top:10px;margin-bottom:6px">
