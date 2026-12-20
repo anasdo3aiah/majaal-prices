@@ -130,6 +130,7 @@ input,textarea,select{font-family:inherit}
 
 /* ===== الحقول ===== */
 .grid-2{display:grid;gap:12px;grid-template-columns:1fr}
+.field--wide{grid-column:1 / -1}
 @media (min-width:600px){.grid-2{grid-template-columns:1fr 1fr}}
 .grid-3{display:grid;gap:12px;grid-template-columns:1fr 1fr}
 @media (min-width:760px){.grid-3{grid-template-columns:1fr 1fr 1fr}}
@@ -940,7 +941,7 @@ body.gate-open{overflow:hidden}
         <label for="fCompany">الجهة / الشركة</label>
         <input type="text" id="fCompany" autocomplete="off" placeholder="مدرسة دريم إيدل">
       </div>
-        <div class="field">
+        <div class="field field--wide">
           <label for="fPhone">رقم تليفون السيلز (يظهر في فوتر العرض)</label>
           <input type="tel" id="fPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
           <span class="hint">اكتب رقمك هنا وبيطبع في الفوتر جنب majaalagency.com.</span>
