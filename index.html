@@ -310,6 +310,18 @@ body.show-preview .preview{display:block}
   font-size:11pt;line-height:1.7;
 }
 .sheet a{color:inherit;text-decoration:none}
+/* العرض الإنجليزي: من الشمال لليمين — والقوايم والنقط تتبع نفس الاتجاه */
+.sheet--en{direction:ltr;text-align:left}
+.sheet--en .doc-meta{text-align:left}
+.sheet--en .doc-brand{text-align:right}
+.sheet--en .doc-client__label,.sheet--en .doc-client__value{text-align:left}
+.sheet--en .item__amount{text-align:right}
+.sheet--en .item__scope,.sheet--en .item__scope-list li{text-align:left}
+.sheet--en .item__scope-list li{padding-right:0;padding-left:3.6mm}
+.sheet--en .item__scope-list li::before{right:auto;left:0}
+.sheet--en .doc-foot__right{text-align:right}
+.sheet--en .pkg-tbl--doc th,.sheet--en .pkg-tbl--doc td{text-align:left}
+.sheet--en .pkg-tbl--doc td.n{text-align:right}
 
 .doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;padding-bottom:5mm;border-bottom:2px solid var(--navy)}
 .doc-brand{display:flex;flex-direction:column;gap:1mm}
@@ -691,6 +703,9 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   border-bottom:1px solid #f0eee8}
 .adm__row--wide{grid-template-columns:1fr 1fr;gap:10px}
 .adm__name{font-size:13.5px;font-weight:700;color:var(--ink,#0b1f33);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.langseg{display:flex;gap:8px}
+.langseg__btn{flex:1;padding:10px 12px;border:1.5px solid var(--line,#d9dfe7);background:#fff;border-radius:10px;font-family:var(--f-disp);font-weight:700;font-size:14px;color:var(--ink-2,#33475f);cursor:pointer}
+.langseg__btn.is-on{background:var(--navy,#0b1f33);border-color:var(--navy,#0b1f33);color:#fff}
 .adm__name-in{font-size:13.5px;font-weight:700;color:var(--ink,#0b1f33);width:100%;padding:5px 8px}
 .adm__en-line{display:flex;align-items:center;gap:6px;margin-top:5px}
 .adm__en-line input{flex:1;min-width:0;font-size:12.5px;padding:5px 8px}
@@ -876,6 +891,23 @@ body.gate-open{overflow:hidden}
       </div>
     </section>
 
+    <!-- لغة العرض: عربي / إنجليزي — الكتالوج بيفضل عربي -->
+    <section class="card" id="langCard">
+      <div class="card__head">
+        <h2 class="card__title">لغة العرض</h2>
+        <span class="card__note">الكتالوج فاضل عربي</span>
+      </div>
+      <div class="card__body">
+        <div class="langseg" role="group" aria-label="لغة العرض">
+          <button type="button" class="langseg__btn is-on" data-lang="ar">عربي</button>
+          <button type="button" class="langseg__btn" data-lang="en">English</button>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <span class="hint" id="langHint">العرض بيطبع عربي. اختار English يطبع إنجليزي — وأي بند لسه مالهوش إنجليزي بيطبع بالعربي.</span>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- شريط الإجمالي الثابت -->
@@ -921,7 +953,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v30</span>
+    <span class="drawer__ver" id="buildVer">v31</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1032,7 +1064,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v30</span>
+      <span class="gate__ver">v31</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1066,7 +1098,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v30';
+const BUILD_ID = 'v31';
 
 const BRAND = {
   name: 'مجال',
@@ -1092,6 +1124,7 @@ const VALID_DAYS = 5;   // أيام عمل (الأحد–الخميس)
 
 const OLD_DEFAULT_NOTES = 'الأسعار بالجنيه المصري. العرض ساري حتى التاريخ المذكور أعلاه. أي بند خارج نطاق العمل المذكور يُسعّر منفصلًا قبل التنفيذ.';
 const DEFAULT_NOTES = 'العرض ساري حتى التاريخ المذكور أعلاه. أي بند خارج نطاق العمل المذكور يُسعّر منفصلًا قبل التنفيذ.';
+const DEFAULT_NOTES_EN = 'This quotation is valid until the date stated above. Any item outside the scope of work described is priced separately before execution.';
 
 /* أي نص قديم فيه سطر الأسعار بالجنيه بيتشال من الملاحظات عند التحميل */
 function stripCurrencyNote(txt) {
@@ -1160,10 +1193,13 @@ const fmtNum = n => nf.format(Number.isFinite(n) ? Math.round(n * 100) / 100 : 0
 const money = n => `${fmtNum(n)} ج.م`;
 
 const dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+const dateFmtEn = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtDate = iso => {
   if (!iso) return '—';
   const d = new Date(iso + 'T00:00:00');
-  return Number.isNaN(d.getTime()) ? '—' : dateFmt.format(d);
+  if (Number.isNaN(d.getTime())) return '—';
+  /* تاريخ العرض بالإنجليزي في العرض الإنجليزي */
+  return (typeof isEN === 'function' && isEN() ? dateFmtEn : dateFmt).format(d);
 };
 
 const esc = s => String(s == null ? '' : s)
@@ -1243,6 +1279,7 @@ let state = {
   company: '',
   phone: '',
   sales: '',             // اسم السيلز — بيطبع في فوتر العرض
+  lang: 'ar',            // لغة العرض: ar أو en (الكتالوج والشاشة بيفضلوا عربي)
   notes: DEFAULT_NOTES,
   vat: false,            // ضريبة القيمة المضافة (مقفولة افتراضيًا)
   discount: 0,           // للتوافق مع العروض القديمة
@@ -1901,6 +1938,38 @@ function flashDiscLimit(msg) {
 
 
 /* ============================================================================
+   لغة العرض: عربي (الافتراضي) أو إنجليزي — الكتالوج والشاشة بيفضلوا عربي
+   ============================================================================ */
+function isEN() { return state.lang === 'en'; }
+function T(ar, en) { return isEN() ? en : ar; }
+function docCur() { return isEN() ? 'EGP' : 'ج.م'; }
+function docMoney(v) { return fmtNum(v) + ' ' + docCur(); }
+
+/* لو خانة إنجليزي فاضية بنرجع للعربي عشان العرض ما يطلعش ناقص */
+function enOr(ar, en) { const e = String(en == null ? '' : en).trim(); return (isEN() && e) ? e : ar; }
+function itemName(c, fallback) {
+  if (!c) return fallback || '';
+  return enOr(fallback || c.name || '', c.nameEn);
+}
+function itemUnit(c) { return c ? enOr(c.unit || '', c.unitEn) : ''; }
+function itemWhat(c) { return c ? enOr(c.what || '', c.whatEn) : ''; }
+function divLabel(div) {
+  if (!isEN()) return div;
+  const hit = CATALOGUE.find(x => x.division === div && (x.divisionEn || '').trim());
+  return hit ? hit.divisionEn.trim() : div;
+}
+
+/* اسم البند في العرض: بالإنجليزي لو موجود، ومعاه اسم المنصة لو البند إضافي */
+function docLineName(line) {
+  const c = byCode(line.code);
+  const base = isEN() ? itemName(c, line.name) : (c ? c.name : line.name);
+  const p = platformName(line);
+  if (!isPlatformLine(line.code) || !p) return base;
+  const stripped = isEN() ? base : base.replace(' على منصة إضافية', '');
+  return stripped + ' — ' + p;
+}
+
+/* ============================================================================
    ورقة العرض المطبوعة
    ============================================================================ */
 function sheetHTML() {
@@ -1919,12 +1988,12 @@ function sheetHTML() {
         <div class="doc-brand__tag">${esc(BRAND.tagline)}</div>
       </div>
       <div class="doc-meta">
-        <div class="doc-meta__title">عرض سعر</div>
-        <div class="doc-meta__latin">Quotation</div>
+        <div class="doc-meta__title">${T('عرض سعر', 'Quotation')}</div>
+        <div class="doc-meta__latin">${T('Quotation', 'Majaal Agency')}</div>
         <dl class="doc-meta__rows">
-          <dt>رقم العرض</dt><dd>${esc(state.no || '—')}</dd>
-          <dt>التاريخ</dt><dd>${fmtDate(state.date)}</dd>
-          <dt>صالح حتى</dt><dd>${fmtDate(state.validUntil)}</dd>
+          <dt>${T('رقم العرض', 'Quote no.')}</dt><dd>${esc(state.no || '—')}</dd>
+          <dt>${T('التاريخ', 'Date')}</dt><dd>${fmtDate(state.date)}</dd>
+          <dt>${T('صالح حتى', 'Valid until')}</dt><dd>${fmtDate(state.validUntil)}</dd>
         </dl>
       </div>
     </header>`;
@@ -1932,11 +2001,11 @@ function sheetHTML() {
   const client = `
     <section class="doc-client">
       <div class="doc-client__cell">
-        <div class="doc-client__label">مقدم إلى</div>
+        <div class="doc-client__label">${T('مقدم إلى', 'Prepared for')}</div>
         <div class="doc-client__value">${esc(state.client) || '—'}</div>
       </div>
       <div class="doc-client__cell">
-        <div class="doc-client__label">الجهة</div>
+        <div class="doc-client__label">${T('الجهة', 'Company')}</div>
         <div class="doc-client__value">${esc(state.company) || '—'}</div>
       </div>
     </section>`;
@@ -1949,15 +2018,15 @@ function sheetHTML() {
     const sSum = services.reduce((s, l) => s + lineMath(l).total, 0);
     const aSum = ads.reduce((s, l) => s + lineMath(l).total, 0);
     const breakdown = ads.length
-      ? `<span class="div-sub__label" style="font-size:10.5pt;color:#5a6b82">(أتعاب ${fmtNum(sSum)} + مصروف إعلاني ${fmtNum(aSum)})</span>`
+      ? `<span class="div-sub__label" style="font-size:10.5pt;color:#5a6b82">${isEN() ? `(fees ${fmtNum(sSum)} + ad spend ${fmtNum(aSum)})` : `(أتعاب ${fmtNum(sSum)} + مصروف إعلاني ${fmtNum(aSum)})`}</span>`
       : '';
     return `
     <section class="div-block">
       <div class="div-head">
         <div class="div-head__idx">${i + 1}</div>
-        <div class="div-head__name">${esc(div)}</div>
+        <div class="div-head__name">${esc(divLabel(div))}</div>
         <div class="div-head__rule"></div>
-        <div class="div-head__count">${lines.length} ${lines.length === 1 ? 'بند' : 'بنود'}</div>
+        <div class="div-head__count">${lines.length} ${isEN() ? (lines.length === 1 ? 'item' : 'items') : (lines.length === 1 ? 'بند' : 'بنود')}</div>
       </div>
       ${(() => {
         let lastSub = null;
@@ -1972,14 +2041,14 @@ function sheetHTML() {
       ${ads.length ? `
       <div class="ad-sec">
         <div class="ad-sec__head">
-          <div class="ad-sec__title">المصروف الإعلاني</div>
-          <div class="ad-sec__tag">منفصلة عن أتعاب الوكالة</div>
+          <div class="ad-sec__title">${T('المصروف الإعلاني', 'Ad spend')}</div>
+          <div class="ad-sec__tag">${T('منفصلة عن أتعاب الوكالة', 'Separate from agency fees')}</div>
         </div>
         ${ads.map(docItem).join('')}
       </div>` : ''}
       <div class="div-sub">
-        <span class="div-sub__label">إجمالي القسم ${breakdown}</span>
-        <span class="div-sub__val">${money(sSum + aSum)}</span>
+        <span class="div-sub__label">${T('إجمالي القسم', 'Section total')} ${breakdown}</span>
+        <span class="div-sub__val">${docMoney(sSum + aSum)}</span>
       </div>
     </section>`;
   }).join('');
@@ -1987,21 +2056,21 @@ function sheetHTML() {
   const emptyBlock = has ? '' : `
     <section class="div-block">
       <div class="empty" style="padding:14mm 0;text-align:center;color:#8a97a8">
-        <strong style="display:block;font-family:var(--f-disp);color:#101d2e;font-size:12pt;margin-bottom:2mm">لسه مفيش بنود في العرض</strong>
-        اختار الخدمات أو الباقة من الكتالوج وهتظهر هنا بالنطاق والسعر.
+        <strong style="display:block;font-family:var(--f-disp);color:#101d2e;font-size:12pt;margin-bottom:2mm">${T('لسه مفيش بنود في العرض', 'No items in this quote yet')}</strong>
+        ${T('اختار الخدمات أو الباقة من الكتالوج وهتظهر هنا بالنطاق والسعر.', 'Pick services or the package from the catalogue and they appear here with scope and price.')}
       </div>
     </section>`;
 
   const discRow = t.discount > 0 ? `
         <div class="tot-row tot-row--disc">
-          <span class="tot-row__label">خصم ${t.discountMode === 'percent' ? fmtNum(t.discountRate * 100) + '%' : ''}</span>
+          <span class="tot-row__label">${T('خصم', 'Discount')} ${t.discountMode === 'percent' ? fmtNum(t.discountRate * 100) + '%' : ''}</span>
           <span class="tot-row__val">\u2066− ${fmtNum(t.discount)}\u2069</span>
         </div>` : '';
 
   const vatRow = state.vat ? `
     <div class="tot-row tot-row--vat">
-      <span class="tot-row__label">ضريبة القيمة المضافة 14%
-        <span class="tot-row__hint">على إجمالي الفاتورة</span>
+      <span class="tot-row__label">${T('ضريبة القيمة المضافة 14%', 'VAT 14%')}
+        <span class="tot-row__hint">${T('على إجمالي الفاتورة', 'on the invoice total')}</span>
       </span>
       <span class="tot-row__val">${fmtNum(t.vat)}</span>
     </div>` : '';
@@ -2010,31 +2079,32 @@ function sheetHTML() {
     <section class="doc-totals">
       <div class="doc-totals__box">
         <div class="tot-row tot-row--sub">
-          <span class="tot-row__label">إجمالي أتعاب الخدمات</span>
+          <span class="tot-row__label">${T('إجمالي أتعاب الخدمات', 'Services fees total')}</span>
           <span class="tot-row__val">${fmtNum(t.services)}</span>
         </div>
         ${hasAd ? `<div class="tot-row tot-row--sub">
-          <span class="tot-row__label">إجمالي المصروف الإعلاني
-            <span class="tot-row__hint">صافي ${fmtNum(t.adNet)} + زيادة 20% ${fmtNum(t.adUplift)}</span>
+          <span class="tot-row__label">${T('إجمالي المصروف الإعلاني', 'Ad spend total')}
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)} + 20% ${fmtNum(t.adUplift)}` : `صافي ${fmtNum(t.adNet)} + زيادة 20% ${fmtNum(t.adUplift)}`}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
         </div>` : ''}${discRow}
         ${vatRow}
         <div class="tot-row tot-row--grand">
-          <span class="tot-row__label">الإجمالي النهائي</span>
-          <span class="tot-row__val">${fmtNum(t.grand)}<span class="cur">ج.م</span></span>
+          <span class="tot-row__label">${T('الإجمالي النهائي', 'Grand total')}</span>
+          <span class="tot-row__val">${fmtNum(t.grand)}<span class="cur">${docCur()}</span></span>
         </div>
       </div>
     </section>`;
 
-  const notes = state.notes.trim()
-    ? `<section class="doc-notes"><div class="doc-notes__label">ملاحظات وشروط</div><div class="doc-notes__body">${esc(state.notes.trim())}</div></section>`
+  const notesText = (isEN() && state.notes.trim() === DEFAULT_NOTES) ? DEFAULT_NOTES_EN : state.notes.trim();
+  const notes = notesText
+    ? `<section class="doc-notes"><div class="doc-notes__label">${T('ملاحظات وشروط', 'Notes & terms')}</div><div class="doc-notes__body">${esc(notesText)}</div></section>`
     : '';
 
   const footPhone = String(state.phone || '').trim();
   const salesName = String(state.sales || '').trim();
   const contactBits = [BRAND.site, footPhone, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
-  const salesLine = salesName ? `<div class="doc-foot__sales">السيلز: ${esc(salesName)}</div>` : '';
+  const salesLine = salesName ? `<div class="doc-foot__sales">${T('السيلز:', 'Sales:')} ${esc(salesName)}</div>` : '';
 
   const foot = `
     <footer class="doc-foot">
@@ -2044,7 +2114,7 @@ function sheetHTML() {
         ${salesLine}
       </div>
       <div class="doc-foot__right">
-        <div class="doc-foot__thanks">شكرًا لثقتكم</div>
+        <div class="doc-foot__thanks">${T('شكرًا لثقتكم', 'Thank you for your trust')}</div>
       </div>
     </footer>`;
 
@@ -2072,6 +2142,8 @@ function scopeList(text) {
 function stripAdUpliftNote(text) {
   return String(text || '').split('؛').map(x => x.trim())
     .filter(x => x && !/زيادة\s*20\s*%/.test(x))
+    /* نفس الجملة في النص الإنجليزي */
+    .filter(x => x && !(/20\s*%/.test(x) && /(net spend|tax|admin)/i.test(x)))
     .join('؛');
 }
 
@@ -2087,20 +2159,20 @@ function docService(line) {
   if (!c) return '';
   const m = lineMath(line);
   const override = Math.abs(m.unit - c.price) > 0.004;
-  const qtyText = m.qty > 1 ? `${m.qty} × ${fmtNum(m.unit)} ج.م` : '';
+  const qtyText = m.qty > 1 ? `${m.qty} × ${fmtNum(m.unit)} ${docCur()}` : '';
   return `
   <div class="item">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(lineDisplayName(line))}</div>
-        ${docChips(c.code, c.unit, override ? '<span class="item__chip item__chip--special">سعر خاص</span>' : '')}
+        <div class="item__name">${esc(docLineName(line))}</div>
+        ${docChips(c.code, itemUnit(c), override ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
       </div>
       <div class="item__amount">
         ${qtyText ? `<div class="item__qty">${qtyText}</div>` : ''}
-        <div class="item__total">${fmtNum(m.total)} ج.م</div>
+        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
-    <div class="item__scope"><b>نطاق الخدمة:</b>${scopeList(c.what)}</div>
+    <div class="item__scope"><b>${T('نطاق الخدمة:', 'Scope of service:')}</b>${scopeList(itemWhat(c))}</div>
   </div>`;
 }
 
@@ -2111,42 +2183,44 @@ function docMedia(line) {
   <div class="item">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(lineDisplayName(line))}</div>
-        ${docChips(c.code, c.unit, m.overridden ? '<span class="item__chip item__chip--special">سعر خاص</span>' : '')}
+        <div class="item__name">${esc(docLineName(line))}</div>
+        ${docChips(c.code, itemUnit(c), m.overridden ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
       </div>
       <div class="item__amount">
-        <div class="item__qty">${m.qty} × ${fmtNum(m.total / m.qty)} ج.م</div>
-        <div class="item__total">${fmtNum(m.total)} ج.م</div>
+        <div class="item__qty">${m.qty} × ${fmtNum(m.total / m.qty)} ${docCur()}</div>
+        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
-    <div class="item__scope"><b>نطاق الخدمة:</b>${scopeList(c.what)}</div>
+    <div class="item__scope"><b>${T('نطاق الخدمة:', 'Scope of service:')}</b>${scopeList(itemWhat(c))}</div>
   </div>`;
 }
 
 function docAd(line) {
   const c = byCode('AD-001');
   const m = lineMath(line);
-  const adScope = stripAdUpliftNote(c.what);
+  const adScope = stripAdUpliftNote(itemWhat(c));
   const calc = (m.daily > 0 && m.days > 0)
-    ? `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`
-    : `صافي ${fmtNum(m.net)} ج.م`;
+    ? (isEN()
+        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
+        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
+    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
   return `
   <div class="item" style="border-bottom:0">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(c.name)}</div>
-        ${docChips(c.code, 'صافي + 20%')}
+        <div class="item__name">${esc(itemName(c))}</div>
+        ${docChips(c.code, T('صافي + 20%', 'Net + 20%'))}
       </div>
       <div class="item__amount">
         <div class="item__qty">${calc}</div>
-        <div class="item__total">${fmtNum(m.total)} ج.م</div>
+        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
     <div class="item__break">
-      <span>المصروف الصافي <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>ضريبة 14% <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-      <span>مصاريف إدارية 6% <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
-      <span>إجمالي المصروف الإعلاني <b>${fmtNum(m.total)}</b> ج.م</span>
+      <span>${T('المصروف الصافي', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
+      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
+      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${T('إجمالي المصروف الإعلاني', 'Ad spend total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
     </div>
     ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
   </div>`;
@@ -2157,30 +2231,30 @@ function docPackage(line) {
   const durTxt = m.months === 1 ? 'شهر واحد' : (m.months === 3 ? '٣ شهور' : m.months + ' شهور');
   const rows = PACKAGE.items.map(i => `
     <tr>
-      <td class="nm">${esc(i.name)}<span class="nt">${esc(i.note)}</span></td>
+      <td class="nm">${esc(itemName(byCode(i.code), i.name))}<span class="nt">${esc(i.note)}</span></td>
       <td class="n">${(i.once ? i.qty : i.qty * m.months)} × ${fmtNum(i.unitPrice)}</td>
-      <td class="n">${i.once ? 'مرة واحدة' : 'شهري'}</td>
+      <td class="n">${i.once ? T('مرة واحدة', 'One-off') : T('شهري', 'Monthly')}</td>
       <td class="n">${fmtNum(i.once ? i.qty * i.unitPrice : i.qty * i.unitPrice * m.months)}</td>
     </tr>`).join('');
   return `
   <div class="item pkg-block">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(PACKAGE.name)}</div>
-        ${docChips('PKG', 'مدة الباقة: ' + durTxt, m.overridden ? '<span class="item__chip item__chip--special">سعر خاص</span>' : '')}
+        <div class="item__name">${esc(enOr(PACKAGE.name, PACKAGE.nameEn))}</div>
+        ${docChips('PKG', T('مدة الباقة: ', 'Package term: ') + durTxt, m.overridden ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
       </div>
       <div class="item__amount">
-        <div class="item__total">${fmtNum(m.total)} ج.م</div>
+        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
     <table class="pkg-tbl--doc">
-      <thead><tr><th>البند داخل الباقة</th><th>الكمية × السعر</th><th>النوع</th><th>القيمة</th></tr></thead>
+      <thead><tr><th>${T('البند داخل الباقة', 'Package item')}</th><th>${T('الكمية × السعر', 'Qty × price')}</th><th>${T('النوع', 'Type')}</th><th>${T('القيمة', 'Amount')}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="pkg-sum"><span>بنود مرة واحدة</span><b>${fmtNum(m.onceSum)} ج.م</b></div>
-    <div class="pkg-sum"><span>بنود شهرية × ${m.months} ${m.months === 1 ? 'شهر' : 'شهور'}</span><b>${fmtNum(m.monthlySum * m.months)} ج.م</b></div>
-    <div class="pkg-sum"><span>إجمالي الباقة — ${durTxt}</span><b>${fmtNum(m.total)} ج.م</b></div>
-    <div class="pkg-note--doc">${esc(PACKAGE.includes)}</div>
+    <div class="pkg-sum"><span>${T('بنود مرة واحدة', 'One-off items')}</span><b>${fmtNum(m.onceSum)} ${docCur()}</b></div>
+    <div class="pkg-sum"><span>${T('بنود شهرية', 'Monthly items')} × ${m.months} ${isEN() ? (m.months === 1 ? 'month' : 'months') : (m.months === 1 ? 'شهر' : 'شهور')}</span><b>${fmtNum(m.monthlySum * m.months)} ${docCur()}</b></div>
+    <div class="pkg-sum"><span>${T('إجمالي الباقة', 'Package total')} — ${durTxt}</span><b>${fmtNum(m.total)} ${docCur()}</b></div>
+    <div class="pkg-note--doc">${esc(enOr(PACKAGE.includes, PACKAGE.includesEn))}</div>
   </div>`;
 }
 
@@ -2194,7 +2268,10 @@ function scheduleSheet() {
   rafPending = true;
   requestAnimationFrame(() => {
     rafPending = false;
-    $('#sheet').innerHTML = sheetHTML();
+    const sh = $('#sheet');
+    sh.dir = isEN() ? 'ltr' : 'rtl';
+    sh.classList.toggle('sheet--en', isEN());
+    sh.innerHTML = sheetHTML();
     fitSheet();
   });
 }
@@ -2248,6 +2325,7 @@ function renderAll() {
   $('#fClient').value = state.client;
   $('#fCompany').value = state.company;
   syncSalesInputs(null);
+  document.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('is-on', x.dataset.lang === (state.lang || 'ar')));
   $('#fNotes').value = state.notes;
   $('#fDateHint').textContent = fmtDate(state.date);
   const vn = $('#validNote');
@@ -2894,12 +2972,13 @@ function buildPdfRoot() {
   root.id = 'pdfRoot';
   root.className = 'pdfdoc';
   const sheet = document.createElement('article');
-  sheet.className = 'sheet pdfsheet';
-  sheet.setAttribute('dir', 'rtl');
+  const en = isEN();
+  sheet.className = 'sheet pdfsheet' + (en ? ' sheet--en' : '');
+  sheet.setAttribute('dir', en ? 'ltr' : 'rtl');
   sheet.innerHTML = sheetHTML();
   root.appendChild(sheet);
   document.body.appendChild(root);
-  wrapLtrRuns(sheet);
+  if (!en) wrapLtrRuns(sheet);      /* عزل النص اللاتيني جوه العربي — مش محتاجينه في الإنجليزي */
   normalizeArabicSpacing(sheet);
   return root;
 }
@@ -3293,7 +3372,7 @@ function freshState(no) {
     no: no || nextQuoteNo(),
     date: todayISO(),
     validUntil: addBusinessDays(todayISO(), settings.validDays),
-    client: '', company: '', phone: '', sales: '', notes: DEFAULT_NOTES,
+    client: '', company: '', phone: '', sales: '', lang: 'ar', notes: DEFAULT_NOTES,
     vat: false, discount: 0, discountMode: 'percent', discountValue: 0, lines: []
   };
 }
@@ -4187,6 +4266,21 @@ async function admSaveCatalogue(msg) {
     toast(e.status === 403 ? 'مش مسموح' : 'مقدرتش أحفظ');
   }
 }
+
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-lang]');
+  if (!b) return;
+  const lang = b.dataset.lang === 'en' ? 'en' : 'ar';
+  if (state.lang === lang) return;
+  state.lang = lang;
+  document.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('is-on', x.dataset.lang === lang));
+  const hint = document.getElementById('langHint');
+  if (hint) hint.textContent = lang === 'en'
+    ? 'العرض بيطبع إنجليزي من الشمال لليمين. أي بند لسه مالهوش إنجليزي بيطبع بالعربي.'
+    : 'العرض بيطبع عربي. اختار English يطبع إنجليزي — وأي بند لسه مالهوش إنجليزي بيطبع بالعربي.';
+  scheduleSheet();
+  saveDraft();
+});
 
 document.addEventListener('click', async e => {
   const t = e.target;
