@@ -182,6 +182,12 @@ input[readonly]{background:#f4f1ea;color:var(--ink-2)}
 .chip--demo{background:#fdeceb;color:#9a3b32;border-color:#f4d2ce}
 .chip--special{background:#fff;color:var(--gold);border-color:var(--gold);font-weight:700}
 .chip--ad{background:#eaf3ee;color:#276b48;border-color:#cfe4d9}
+.chip--added{background:#e8f5ec;color:#1f7a4d;border-color:#bfe2cd;font-weight:700}
+.cat.is-added{background:#f8fcf9;box-shadow:inset 0 0 0 1px #d6ebde;border-radius:11px;padding:11px 10px;border-bottom-color:transparent}
+.cat.is-last{background:#fdfaf2;box-shadow:inset 0 0 0 2px var(--gold);border-radius:11px;padding:11px 10px;border-bottom-color:transparent}
+.cat__num{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;margin-inline-end:7px;border-radius:6px;background:#eef1f5;color:var(--muted);font-size:10.5px;font-weight:700;font-family:var(--f-body);vertical-align:1px;font-variant-numeric:tabular-nums}
+.cat.is-added .cat__num{background:#dcefe3;color:#1f7a4d}
+.days-fixed{display:inline-flex;align-items:center;padding:7px 11px;border-radius:9px;background:#eef1f5;color:var(--ink-2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .cat__scope{font-size:12.5px;color:var(--muted);line-height:1.75;margin-top:7px}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .clamp.is-open{-webkit-line-clamp:unset;display:block}
@@ -953,7 +959,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v31</span>
+    <span class="drawer__ver" id="buildVer">v32</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1064,7 +1070,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v31</span>
+      <span class="gate__ver">v32</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1098,7 +1104,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v31';
+const BUILD_ID = 'v32';
 
 const BRAND = {
   name: 'مجال',
@@ -1117,6 +1123,10 @@ const AD_ADMIN_RATE = 0.06;   // الرسوم الإدارية جوّه نفس �
 const AD_UPLIFT_RATE = AD_TAX_RATE + AD_ADMIN_RATE;   // 20%
 /* أيام الحملة: حملة الـ10 أيام = 10، والإدارة الشهرية = الشهر */
 const CAMPAIGN_DAYS = { 'MB-001': 10, 'MB-002': 10, 'SM-010': 30, 'SM-011': 30 };
+/* بنود الحملات: مدة ثابتة وأتعاب بقاعدة — مش سعر مفتوح */
+const isCampaignItem = code => !!CAMPAIGN_DAYS[code];
+/* كل يوم فوق مدة الحملة الأساسية بيزوّد أتعابها 300 */
+const EXTRA_DAY_FEE = 300;
 const MB_THRESHOLD = 20000;   // حد قاعدة Media Buying
 const MB_FEE_RATE = 0.20;     // نسبة الأتعاب فوق الحد
 
@@ -1315,13 +1325,19 @@ function campaignDays() {
   return d;
 }
 
-/* عدد أيام المصروف الإعلاني بيتحدد من الحملة اللي في العرض، إلا لو اتعدّل بالإيد */
+/* عدد أيام المصروف الإعلاني هو مصدر المدة: بيتحدد من الحملة لو لسه فاضي، وصاحبه بيعدّله */
 function syncAdDays() {
   const auto = campaignDays();
-  if (!auto) return;
   state.lines.forEach(l => {
-    if (l.type === 'adspend' && !l.daysManual && l.days !== auto) l.days = auto;
+    if (l.type === 'adspend' && !(Number(l.days) > 0)) l.days = auto;
   });
+}
+
+/* المدة اللي بتحكم على أتعاب الحملة — من بند المصروف الإعلاني */
+function adDays() {
+  const l = state.lines.find(x => x.type === 'adspend');
+  const d = l ? Number(l.days) || 0 : 0;
+  return d > 0 ? d : campaignDays();
 }
 
 function lineMath(line) {
@@ -1336,14 +1352,18 @@ function lineMath(line) {
       uplift: net * AD_UPLIFT_RATE, total: net * (1 + AD_UPLIFT_RATE)
     };
   }
-  if (line.type === 'media') {
-    const qty = Math.max(1, Number(line.qty) || 1);
-    const f = mediaFee(line.budget, qty, line.code);
-    const total = line.override != null && line.override !== '' ? Math.max(0, Number(line.override) || 0) : f.base;
+  if (line.type === 'media' || isCampaignItem(line.code)) {
+    /* أتعاب الحملة ثابتة من الكتالوج: السعر لحد المدة الأساسية + 300 لكل يوم زيادة */
+    const cat = byCode(line.code);
+    const base = Math.max(0, Number(cat ? cat.price : 3500) || 0);
+    const baseDays = CAMPAIGN_DAYS[line.code] || 10;
+    const days = adDays() || baseDays;
+    const extraDays = Math.max(0, days - baseDays);
+    const extra = extraDays * EXTRA_DAY_FEE;
     return {
-      kind: 'media', qty, budget: f.budget, base: f.base, rule: f.rule,
-      perCampaign: f.perCampaign, total,
-      overridden: line.override != null && line.override !== '' && Math.abs(total - f.base) > 0.004
+      kind: 'media', qty: 1, base, baseDays, days, extraDays, extra,
+      perCampaign: base, budget: 0, rule: 'campaign',
+      total: base + extra, overridden: false
     };
   }
   if (line.type === 'package') {
@@ -1449,6 +1469,7 @@ function loadDraft() {
     state.notes = stripCurrencyNote(state.notes);
     if (!state.discountValue && Number(state.discount) > 0) { state.discountMode = 'amount'; state.discountValue = Number(state.discount) || 0; }
     state.lines = state.lines.filter(l => isPackageLine(l) ? true : byCode(l.code)).map(l => Object.assign({ id: uid() }, l));
+    state.lines.forEach(l => { if (l && !isPackageLine(l) && isCampaignItem(l.code)) l.type = 'media'; });
     migrateAdLines(state);
     state.discount = Math.max(0, Number(state.discount) || 0);
     return true;
@@ -1501,11 +1522,17 @@ function matches(c, q) {
   return !q || [c.name, c.code, c.unit, c.note, c.what, c.limits].join(' ').toLowerCase().includes(q);
 }
 
+/* عدد مرات البند في العرض — بيتحسب لكل بند في الكتالوج */
+function catAddedCount(c) {
+  if (c.code === PACKAGE.code) return state.lines.some(isPackageLine) ? 1 : 0;
+  return state.lines.filter(l => !isPackageLine(l) && l.code === c.code).length;
+}
+
 /* عنصر التحكم في الكمية جوه الكتالوج: زرار إضافة، أو ستيبر بالكمية الحالية */
 function catCtl(c) {
   const isPkg = c.code === PACKAGE.code;
   const cur = isPkg ? state.lines.find(isPackageLine) : state.lines.find(l => l.code === c.code && !isPackageLine(l));
-  const qty = cur ? Math.max(1, Number(cur.qty) || 1) : 0;
+  const qty = isPkg ? (cur ? Math.max(1, Number(cur.qty) || 1) : 0) : catAddedCount(c);
   const blocked = isPkg ? '' : addBlockedReason(c.code);
   if (!qty && blocked) {
     return `<button class="btn-add is-blocked" type="button" disabled>${esc(blocked)}</button>`;
@@ -1516,10 +1543,10 @@ function catCtl(c) {
       : `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ إضافة</button>`;
   }
   if (!isPkg && isPlatformLine(c.code)) {
-    return `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ إضافة</button>`;
+    return `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ منصة تانية</button>`;
   }
   if (!isPkg && (c.type === 'adspend' || c.single)) {
-    return `<button class="btn-add is-added" type="button" data-add="${esc(c.code)}">مضاف</button>`;
+    return `<button class="btn-add is-added" type="button" disabled>✓ مضاف</button>`;
   }
   return `<div class="cat-stepper" role="group" aria-label="الكمية">
       <button type="button" data-catdec="${esc(c.code)}" aria-label="أنقص واحد">−</button>
@@ -1529,7 +1556,17 @@ function catCtl(c) {
 }
 
 function refreshCatCtls() {
+  document.querySelectorAll('[data-catcard]').forEach(card => {
+    const code = card.dataset.catcard;
+    const c = code === PACKAGE.code ? PACKAGE : byCode(code);
+    if (!c) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = catRow(c, card.dataset.num === '' ? null : Number(card.dataset.num));
+    const next = wrap.firstElementChild;
+    if (next) card.replaceWith(next);
+  });
   document.querySelectorAll('[data-catctl]').forEach(h => {
+    if (h.closest('[data-catcard]')) return;
     const code = h.dataset.catctl;
     const c = code === PACKAGE.code ? PACKAGE : byCode(code);
     if (c) h.innerHTML = catCtl(c);
@@ -1538,25 +1575,35 @@ function refreshCatCtls() {
 
 function syncCatCtl(code) {
   if (!code) return;
-  const holder = document.querySelector(`[data-catctl="${code}"]`);
-  if (!holder) return;
+  const card = document.querySelector(`[data-catcard="${code}"]`);
   const c = code === PACKAGE.code ? PACKAGE : byCode(code);
-  if (c) holder.innerHTML = catCtl(c);
+  if (!c) return;
+  if (card) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = catRow(c, card.dataset.num === '' ? null : Number(card.dataset.num));
+    const next = wrap.firstElementChild;
+    if (next) { card.replaceWith(next); return; }
+  }
+  const holder = document.querySelector(`[data-catctl="${code}"]`);
+  if (holder) holder.innerHTML = catCtl(c);
 }
 
-function catRow(c) {
+function catRow(c, num) {
   const typeChip = c.type === 'adspend'
     ? '<span class="chip chip--ad">مصروف إعلاني — مش أتعاب</span>'
     : (c.type === 'media' ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
   const priceTxt = c.price == null ? 'حسب الميزانية' : fmtNum(c.price);
+  const n = catAddedCount(c);
+  const addedChip = n ? `<span class="chip chip--added">✓ مضاف${n > 1 ? ' · ' + n : ''}</span>` : '';
+  const cls = 'cat' + (n ? ' is-added' : '') + (ui.lastCat === c.code ? ' is-last' : '');
   return `
-    <div class="cat">
+    <div class="${cls}" data-catcard="${esc(c.code)}" data-num="${num == null ? '' : num}">
       <div class="cat__main">
-        <div class="cat__name">${esc(c.name)}</div>
+        <div class="cat__name">${num == null ? '' : `<span class="cat__num">${num}</span>`}${esc(c.name)}</div>
         <div class="cat__chips">
           <span class="chip line__code">${esc(c.code)}</span>
           <span class="chip">${esc(c.unit)}</span>
-          ${typeChip}
+          ${typeChip}${addedChip}
         </div>
       </div>
       <div class="cat__side">
@@ -1593,6 +1640,7 @@ function renderCatalogue() {
   }
 
   const byGroup = new Map();
+  let catSeq = 0;
   for (const c of rows) {
     const g = c.group || 'خدمات';
     if (!byGroup.has(g)) byGroup.set(g, []);
@@ -1609,12 +1657,12 @@ function renderCatalogue() {
         out += `<div class="cat-sub">${esc(c.subgroup)}</div>`;
         lastSub = c.subgroup;
       }
-      out += catRow(c);
+      out += catRow(c, ++catSeq);
     }
     return out;
   };
   const list = groupOrder.map(g => `
-    <div class="cat-group">${esc(g)}<span class="cat-group__n">${byGroup.get(g).length}</span></div>
+    <div class="cat-group">${esc(g)}<span class="cat-group__n">${byGroup.get(g).length} بنود</span></div>
     ${rowsWithSubs(byGroup.get(g))}`).join('');
 
   box.innerHTML = list + pkgCard;
@@ -1658,7 +1706,7 @@ function renderLines() {
 
 function lineRow(line) {
   if (line.type === 'package') return packageRow(line);
-  if (line.type === 'media') return mediaRow(line);
+  if (line.type === 'media' || isCampaignItem(line.code)) return mediaRow(line);
   if (line.type === 'adspend') return adRow(line);
   return serviceRow(line);
 }
@@ -1783,39 +1831,22 @@ function mediaRow(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
   const plat = isPlatformLine(line.code);
-  const adLine = state.lines.find(l => l.type === 'adspend' && (Number(l.net) || 0) > 0);
-  const ruleTxt = m.rule === 'pct' ? '20% من الميزانية' : `${fmtNum(m.perCampaign)} ج.م للحملة`;
-  const pkgWarn = (m.rule === 'pct' && state.lines.some(isPackageLine))
-    ? `<div class="warn">الباقة فيها أتعاب حملتين على 3,500 — راجعها.</div>` : '';
+  const daysTxt = m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا';
+  const ruleTxt = m.extraDays > 0
+    ? `${fmtNum(m.base)} لحد ${m.baseDays} أيام + ${fmtNum(EXTRA_DAY_FEE)} × ${m.extraDays} يوم زيادة`
+    : `ثابتة لحد ${m.baseDays} أيام`;
   return `
   <div class="line" data-line="${esc(line.id)}">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span><span class="chip chip--ad">قاعدة ميزانية</span>${m.overridden ? '<span class="chip chip--special">أتعاب معدّلة</span>' : ''}`, m.total, plat ? 0 : m.qty)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب ثابتة</span><span class="chip">المدة: <span data-chip-days>${daysTxt}</span></span>`, m.total, null)}
     <div class="sub-box">
-      <div class="sub-box__head"><span>${plat ? 'المنصة' : 'عدد الحملات'}</span><span>الميزانية الإعلانية</span></div>
-      <div class="sub-box__grid">
-        ${plat ? `<input class="plat-input" type="text" list="platformList" value="${esc(platformName(line))}" data-platform="${esc(line.id)}" placeholder="اسم المنصة — مثل تيك توك" aria-label="اسم المنصة" autocomplete="off">` : `<div class="stepper">
-          <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
-          <input type="number" inputmode="numeric" min="1" max="99" value="${m.qty}" data-qty="${esc(line.id)}" aria-label="عدد الحملات">
-          <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
-        </div>`}
-        <span class="unit-suffix">للحملة (حتى 10 أيام)</span>
-        <input type="number" inputmode="numeric" min="0" step="1000" value="${m.budget || ''}" data-budget="${esc(line.id)}" placeholder="مثال: 13000" aria-label="الميزانية الإعلانية">
-        <span class="unit-suffix">ج.م</span>
-        ${adLine ? `<button class="link-btn" type="button" data-usebudget="${esc(line.id)}">استخدم المصروف الإعلاني (${fmtNum(Number(adLine.net) || 0)})</button>` : ''}
-      </div>
+      ${plat ? `<div class="sub-box__grid">
+        <input class="plat-input" type="text" list="platformList" value="${esc(platformName(line))}" data-platform="${esc(line.id)}" placeholder="اسم المنصة — مثل تيك توك" aria-label="اسم المنصة" autocomplete="off">
+      </div>` : ''}
       <div class="fee-line">
         <span>الأتعاب: <b>${fmtNum(m.total)} ج.م</b></span>
         <span class="rule">${ruleTxt}</span>
       </div>
-      <div class="fee-line">
-        <span class="ctrl-label">تعديل الأتعاب يدويًا</span>
-        <span class="price-box">
-          <input type="number" inputmode="numeric" min="0" step="250" value="${m.total}" data-mediafee="${esc(line.id)}" aria-label="أتعاب إدارة الحملة">
-          <span class="unit-suffix">ج.م</span>
-        </span>
-        ${m.overridden ? `<button class="link-btn" type="button" data-recalc="${esc(line.id)}">احسب تلقائي</button>` : ''}
-      </div>
-      ${pkgWarn}
+      ${m.extraDays > 0 ? `<div class="fee-line"><span class="ctrl-label">${fmtNum(m.base)} + ${m.extraDays} × ${fmtNum(EXTRA_DAY_FEE)} = ${fmtNum(m.total)} ج.م — المدة فوق ${m.baseDays} بتزوّد الأتعاب لوحدها</span></div>` : ''}
     </div>
   </div>`;
 }
@@ -1827,13 +1858,14 @@ function adRow(line) {
   <div class="line" data-line="${esc(line.id)}" style="border-color:#cfe4d9;background:#f8fbf9">
     ${shellTop(line, `<span class="chip line__code">AD-001</span><span class="chip chip--ad">مصروف إعلاني — مش أتعاب وكالة</span>`, m.total, null)}
     <div class="sub-box">
-      <div class="sub-box__head"><span>المبلغ اليومي (اللي بتدفعه للمنصة في اليوم)</span><span>أيام الحملة</span></div>
+      <div class="sub-box__head"><span>المبلغ اليومي اللي بتدفعه للمنصة</span><span>مدة الحملة (أيام)</span></div>
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
         <span class="unit-suffix">ج.م / يوم</span>
-        <input type="number" inputmode="numeric" min="0" max="366" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="30" aria-label="عدد الأيام">
+        <input type="number" inputmode="numeric" min="1" max="366" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام الحملة">
         <span class="unit-suffix">يوم</span>
       </div>
+      <div class="tier" style="font-size:11.5px">المدة دي هي مدة الحملة: فوق ${(CAMPAIGN_DAYS[(state.lines.find(l => isCampaignItem(l.code)) || {}).code] || 10)} أيام، أتعاب الحملة بتزيد ${fmtNum(EXTRA_DAY_FEE)} ج.م عن كل يوم.</div>
       <div class="tier" data-out="calc">${adCalcText(m)}</div>
       <div class="fee-line">
         <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
@@ -2187,7 +2219,7 @@ function docMedia(line) {
         ${docChips(c.code, itemUnit(c), m.overridden ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
       </div>
       <div class="item__amount">
-        <div class="item__qty">${m.qty} × ${fmtNum(m.total / m.qty)} ${docCur()}</div>
+        ${m.extraDays > 0 ? `<div class="item__qty">${fmtNum(m.base)} + ${m.extraDays} × ${fmtNum(EXTRA_DAY_FEE)}</div>` : ''}
         <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
@@ -2381,16 +2413,18 @@ function rerenderLine(id, focusKey) {
 }
 
 function syncMediaRow(row, m) {
-  /* الأتعاب والقاعدة بيتحدثوا مع الميزانية وهي بتتكتب، من غير ما الصف يتم بناؤه */
+  /* الأتعاب بتتحرك مع مدة الحملة، من غير ما الصف يتم بناؤه */
   const fee = row.querySelector('.fee-line');
   if (fee) {
     const b = fee.querySelector('b');
     if (b) b.textContent = fmtNum(m.total) + ' ج.م';
     const rule = fee.querySelector('.rule');
-    if (rule) rule.textContent = m.rule === 'pct' ? '20% من الميزانية' : `${fmtNum(m.perCampaign)} ج.م للحملة`;
+    if (rule) rule.textContent = m.extraDays > 0
+      ? `${fmtNum(m.base)} + ${fmtNum(EXTRA_DAY_FEE)} × ${m.extraDays} يوم زيادة`
+      : `ثابتة لحد ${m.baseDays} أيام`;
   }
-  const feeIn = row.querySelector('[data-mediafee]');
-  if (feeIn && document.activeElement !== feeIn) feeIn.value = String(m.total);
+  const chipDays = row.querySelector('[data-chip-days]');
+  if (chipDays) chipDays.textContent = (m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا');
 }
 
 function refreshLineUI(line) {
@@ -2575,6 +2609,14 @@ function undoRemove() {
 document.addEventListener('click', e => {
   const t = e.target;
   const hit = sel => t.closest(sel);
+
+  /* آخر بند اتلمس في الكتالوج بيفضل مضوّي عشان ما يتوهش وهو بينزل ويطلع */
+  const card = hit('[data-catcard]');
+  if (card) {
+    ui.lastCat = card.dataset.catcard;
+    document.querySelectorAll('.cat.is-last').forEach(x => x.classList.remove('is-last'));
+    card.classList.add('is-last');
+  }
 
   if (hit('[data-addpkg]')) { addPackage(); return; }
   const add = hit('[data-add]');
@@ -2768,6 +2810,14 @@ document.addEventListener('change', e => {
       const m = lineMath(line);
       t.value = d.daily ? (m.daily ? String(m.daily) : '') : (m.days ? String(m.days) : '');
       refreshLineUI(line);
+      if (d.days) {
+        /* أتعاب الحملة بتتحرك مع المدة، فبنعيد بناء صفوفها */
+        state.lines.forEach(l => { if (isCampaignItem(l.code)) rerenderLine(l.id); });
+        updateGroupSums();
+        renderSummary();
+        scheduleSheet();
+        saveDraft();
+      }
     }
     return;
   }
@@ -3656,7 +3706,10 @@ const SB_FIELDS = 'code,division,name,unit,price,type,ord,grp,subgroup,note,what
 function sbItemToApp(r) {
   return {
     code: r.code, division: r.division, name: r.name, unit: r.unit || '',
-    price: Number(r.price) || 0, type: r.type || 'service', order: Number(r.ord) || 999,
+    price: Number(r.price) || 0,
+    type: isCampaignItem(r.code) ? 'media' : (r.type || 'service'),
+    dbType: r.type || '',
+    order: Number(r.ord) || 999,
     group: r.grp || '', subgroup: r.subgroup || '', note: r.note || '',
     what: r.what || '', limits: r.limits || '', priceNote: r.price_note || '',
     single: !!r.single,
@@ -3669,7 +3722,7 @@ function sbItemToApp(r) {
 function sbItemToRow(it) {
   return {
     code: it.code, division: it.division, name: it.name, unit: it.unit || '',
-    price: Number(it.price) || 0, type: it.type || 'service', ord: Number(it.order) || 999,
+    price: Number(it.price) || 0, type: it.dbType || it.type || 'service', ord: Number(it.order) || 999,
     grp: it.group || '', subgroup: it.subgroup || '', note: it.note || '',
     what: it.what || '', limits: it.limits || '', price_note: it.priceNote || '',
     single: !!it.single,
@@ -3719,27 +3772,35 @@ async function api(method, path, body) {
   if (path === '/api/catalogue' && method === 'PUT') {
     const items = (body.items || []).map(sbItemToRow);
     const keep = items.map(i => i.code);
+    const warnings = [];
+    /* كل خطوة لوحدها: لو الأقسام أو الباقة فشلت، الخدمات اللي اتحفظت ما تتهدّش */
     await sbRest('POST', 'mj_catalogue?on_conflict=code', items, 'resolution=merge-duplicates,return=minimal');
-    const all = await sbRest('GET', 'mj_catalogue?select=code');
-    const drop = (all || []).map(r => r.code).filter(c => keep.indexOf(c) < 0);
-    if (drop.length) await sbRest('DELETE', 'mj_catalogue?code=in.(' + drop.map(encodeURIComponent).join(',') + ')');
+    try {
+      const all = await sbRest('GET', 'mj_catalogue?select=code');
+      const drop = (all || []).map(r => r.code).filter(c => keep.indexOf(c) < 0);
+      if (drop.length) await sbRest('DELETE', 'mj_catalogue?code=in.(' + drop.map(encodeURIComponent).join(',') + ')');
+    } catch (e) { warnings.push('الخدمات اتحفظت، بس البنود المحذوفة ما اتمسحتش: ' + (e.message || '')); }
     if (body.package) {
-      const p = body.package;
-      await sbRest('POST', 'mj_package?on_conflict=id', {
-        id: 1, code: p.code, division: p.division, name: p.name, unit: p.unit || '',
-        includes: p.includes || '', excludes: p.excludes || '', items: p.items || [],
-        name_en: p.nameEn || '', includes_en: p.includesEn || ''
-      }, 'resolution=merge-duplicates,return=minimal');
+      try {
+        const p = body.package;
+        await sbRest('POST', 'mj_package?on_conflict=id', {
+          id: 1, code: p.code, division: p.division, name: p.name, unit: p.unit || '',
+          includes: p.includes || '', excludes: p.excludes || '', items: p.items || [],
+          name_en: p.nameEn || '', includes_en: p.includesEn || ''
+        }, 'resolution=merge-duplicates,return=minimal');
+      } catch (e) { warnings.push('الباقة ما اتحفظتش: ' + (e.message || '')); }
     }
     if (Array.isArray(body.divisions)) {
-      const cur = await sbRest('GET', 'mj_divisions?select=name');
-      const keepD = body.divisions.map(String);
-      const dropD = (cur || []).map(r => r.name).filter(n => keepD.indexOf(n) < 0);
-      if (dropD.length) await sbRest('DELETE', 'mj_divisions?name=in.(' + dropD.map(encodeURIComponent).join(',') + ')');
-      const rows = keepD.map((n, i) => ({ name: n, ord: (i + 1) * 10 }));
-      await sbRest('POST', 'mj_divisions?on_conflict=name', rows, 'resolution=merge-duplicates,return=minimal');
+      try {
+        const cur = await sbRest('GET', 'mj_divisions?select=name');
+        const keepD = body.divisions.map(String);
+        const dropD = (cur || []).map(r => r.name).filter(n => keepD.indexOf(n) < 0);
+        if (dropD.length) await sbRest('DELETE', 'mj_divisions?name=in.(' + dropD.map(encodeURIComponent).join(',') + ')');
+        const rows = keepD.map((n, i) => ({ name: n, ord: (i + 1) * 10 }));
+        await sbRest('POST', 'mj_divisions?on_conflict=name', rows, 'resolution=merge-duplicates,return=minimal');
+      } catch (e) { warnings.push('الأقسام ما اتحفظتش: ' + (e.message || '')); }
     }
-    return { ok: true, items: items.length };
+    return { ok: true, items: items.length, warnings };
   }
 
   if (path === '/api/settings' && method === 'PUT') {
@@ -4257,13 +4318,19 @@ function admApplyCatalogue() {
 
 async function admSaveCatalogue(msg) {
   try {
-    await api('PUT', '/api/catalogue', { items: ADM.items, package: ADM.package, divisions: ADM.divisions });
+    const r = await api('PUT', '/api/catalogue', { items: ADM.items, package: ADM.package, divisions: ADM.divisions });
+    /* اللي اتحفظ فعلاً بيتطبق على العرض على طول، حتى لو خطوة تانية رجّعت تحذير */
     admApplyCatalogue();
     if (typeof ui !== 'undefined' && ui.division && !DIVISIONS.includes(ui.division)) ui.division = 'الكل';
     renderAll();
-    toast(msg || 'اتحفظت التغييرات');
+    const warn = (r && r.warnings) || [];
+    toast(warn.length ? ((msg || 'اتحفظ') + ' — ' + warn[0]) : (msg || 'اتحفظت التغييرات'));
+    return true;
   } catch (e) {
-    toast(e.status === 403 ? 'مش مسموح' : 'مقدرتش أحفظ');
+    const m = String((e && (e.message || e.msg)) || '').trim();
+    const reason = e && e.status === 403 ? 'مش مسموح' : (m && m !== 'unauth' ? m : 'مش عارف أوصل للسيرفر');
+    toast('ما اتحفظش: ' + reason);
+    return false;
   }
 }
 
