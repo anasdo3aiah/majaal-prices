@@ -691,6 +691,8 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   border-bottom:1px solid #f0eee8}
 .adm__row--wide{grid-template-columns:1fr 1fr;gap:10px}
 .adm__name{font-size:13.5px;font-weight:700;color:var(--ink,#0b1f33);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.adm__en-line{display:flex;align-items:center;gap:6px;margin-top:5px}
+.adm__en-line input{flex:1;min-width:0;font-size:12.5px;padding:5px 8px}
 .adm__en{font-family:var(--f-disp);font-weight:600;font-size:11px;color:var(--muted);margin-inline-start:6px}
 .adm__sub{font-size:11.5px;color:var(--muted,#6b7785);font-weight:600}
 .adm input,.adm select,.adm textarea{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line-2,#e3e0d8);
@@ -918,7 +920,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v28</span>
+    <span class="drawer__ver" id="buildVer">v29</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1029,7 +1031,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v28</span>
+      <span class="gate__ver">v29</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1063,7 +1065,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v28';
+const BUILD_ID = 'v29';
 
 const BRAND = {
   name: 'مجال',
@@ -3955,6 +3957,9 @@ function admCatHtml() {
       <div>
         <div class="adm__name">${esc(it.name)}</div>
         <div class="adm__sub">${esc(it.code)} · ${esc(it.division)}${it.unit ? ' · ' + esc(it.unit) : ''}${it.type === 'adspend' ? ' · مصروف إعلاني' : ''}</div>
+        <label class="adm__en-line"><span class="adm__en">EN</span>
+          <input data-f="nameEn" data-i="${i}" type="text" dir="ltr" lang="en" value="${esc(it.nameEn || '')}" placeholder="English name — الاسم بالإنجليزي" aria-label="الاسم بالإنجليزي">
+        </label>
       </div>
       <input class="adm__price" data-f="price" data-i="${i}" type="number" min="0" step="50" value="${Number(it.price) || 0}" inputmode="numeric" aria-label="السعر">
       <input class="adm__unit" data-f="unit" data-i="${i}" type="text" value="${esc(it.unit || '')}" aria-label="الوحدة">
@@ -3965,7 +3970,8 @@ function admCatHtml() {
     </div>`;
   }).join('') || '<div class="adm__empty">مفيش نتائج</div>';
   return `
-    <div class="adm__note">السعر اللي بتعدّله هنا هو اللي بيظهر لكل السيلز على طول بعد الحفظ. السيلز مش قادر يعدّل حاجة من ده.</div>
+    <div class="adm__note">السعر اللي بتعدّله هنا هو اللي بيظهر لكل السيلز على طول بعد الحفظ. السيلز مش قادر يعدّل حاجة من ده.
+      <br>الإنجليزي جانب كل خانة عربي: الاسم في السطر تحت كل خدمة، وباقي الخانات (الوحدة والمجموعة ونطاق الخدمة) من «تعديل».</div>
     <input data-adm-search="1" type="text" placeholder="دوّر على خدمة…" value="${esc(ADM.search || '')}" aria-label="بحث">
     <div style="margin:10px 0">${list}</div>
     ${ADM_ADD ? admItemForm(null, -1) : ''}
