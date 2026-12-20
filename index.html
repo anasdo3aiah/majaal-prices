@@ -691,6 +691,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   border-bottom:1px solid #f0eee8}
 .adm__row--wide{grid-template-columns:1fr 1fr;gap:10px}
 .adm__name{font-size:13.5px;font-weight:700;color:var(--ink,#0b1f33);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.adm__en{font-family:var(--f-disp);font-weight:600;font-size:11px;color:var(--muted);margin-inline-start:6px}
 .adm__sub{font-size:11.5px;color:var(--muted,#6b7785);font-weight:600}
 .adm input,.adm select,.adm textarea{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line-2,#e3e0d8);
   border-radius:9px;font-family:inherit;font-size:13.5px;color:var(--ink,#0b1f33);background:#fff}
@@ -917,7 +918,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v27</span>
+    <span class="drawer__ver" id="buildVer">v28</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1028,7 +1029,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v27</span>
+      <span class="gate__ver">v28</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1062,7 +1063,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v27';
+const BUILD_ID = 'v28';
 
 const BRAND = {
   name: 'مجال',
@@ -3568,7 +3569,7 @@ function bindGate() {
 bindGate();
 
 /* ------------------------------ الـ API الداخلي ------------------------------ */
-const SB_FIELDS = 'code,division,name,unit,price,type,ord,grp,subgroup,note,what,limits,price_note,single';
+const SB_FIELDS = 'code,division,name,unit,price,type,ord,grp,subgroup,note,what,limits,price_note,single,name_en,unit_en,what_en,grp_en,division_en';
 
 function sbItemToApp(r) {
   return {
@@ -3576,7 +3577,10 @@ function sbItemToApp(r) {
     price: Number(r.price) || 0, type: r.type || 'service', order: Number(r.ord) || 999,
     group: r.grp || '', subgroup: r.subgroup || '', note: r.note || '',
     what: r.what || '', limits: r.limits || '', priceNote: r.price_note || '',
-    single: !!r.single
+    single: !!r.single,
+    /* النص الإنجليزي — فاضي لحد ما يتحط، والطباعة بترجع للعربي لو فاضي */
+    nameEn: r.name_en || '', unitEn: r.unit_en || '', whatEn: r.what_en || '',
+    grpEn: r.grp_en || '', divisionEn: r.division_en || ''
   };
 }
 
@@ -3586,7 +3590,10 @@ function sbItemToRow(it) {
     price: Number(it.price) || 0, type: it.type || 'service', ord: Number(it.order) || 999,
     grp: it.group || '', subgroup: it.subgroup || '', note: it.note || '',
     what: it.what || '', limits: it.limits || '', price_note: it.priceNote || '',
-    single: !!it.single
+    single: !!it.single,
+    name_en: it.nameEn || '', unit_en: it.unitEn || '',
+    what_en: String(it.whatEn || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('؛'),
+    grp_en: it.grpEn || '', division_en: it.divisionEn || ''
   };
 }
 
@@ -3594,7 +3601,7 @@ async function api(method, path, body) {
   if (path === '/api/state' && method === 'GET') {
     const [items, pkg, cfg, divs, profs] = await Promise.all([
       sbRest('GET', 'mj_catalogue?select=' + SB_FIELDS + '&order=ord.asc'),
-      sbRest('GET', 'mj_package?select=code,division,name,unit,includes,excludes,items&id=eq.1'),
+      sbRest('GET', 'mj_package?select=code,division,name,unit,includes,excludes,items,name_en,includes_en&id=eq.1'),
       sbRest('GET', 'mj_settings?select=valid_days,discount_cap_pct&id=eq.1'),
       sbRest('GET', 'mj_divisions?select=name,ord&order=ord.asc'),
       sbRest('GET', 'mj_profiles?select=username,display_name,role')
@@ -3607,7 +3614,7 @@ async function api(method, path, body) {
         package: {
           code: p.code || 'PKG-FULL-SOCIAL', division: p.division || '', name: p.name || '',
           unit: p.unit || '', includes: p.includes || '', excludes: p.excludes || '',
-          items: p.items || []
+          items: p.items || [], nameEn: p.name_en || '', includesEn: p.includes_en || ''
         }
       },
       divisions: (divs || []).map(d => d.name),
@@ -3638,7 +3645,8 @@ async function api(method, path, body) {
       const p = body.package;
       await sbRest('POST', 'mj_package?on_conflict=id', {
         id: 1, code: p.code, division: p.division, name: p.name, unit: p.unit || '',
-        includes: p.includes || '', excludes: p.excludes || '', items: p.items || []
+        includes: p.includes || '', excludes: p.excludes || '', items: p.items || [],
+        name_en: p.nameEn || '', includes_en: p.includesEn || ''
       }, 'resolution=merge-duplicates,return=minimal');
     }
     if (Array.isArray(body.divisions)) {
@@ -3969,11 +3977,13 @@ function admCatHtml() {
 }
 
 function admItemForm(it, i) {
-  const v = it || { code: '', division: (ADM.divisions[0] || 'سوشيال ميديا'), name: '', unit: 'شهري', price: 0, type: 'service', order: 999, group: '', note: '', what: '', limits: '', priceNote: '' };
+  const v = it || { code: '', division: (ADM.divisions[0] || 'سوشيال ميديا'), name: '', unit: 'شهري', price: 0, type: 'service', order: 999, group: '', note: '', what: '', limits: '', priceNote: '', nameEn: '', unitEn: '', whatEn: '', grpEn: '', divisionEn: '' };
   const divs = ADM.divisions.map(d => `<option value="${esc(d)}"${d === v.division ? ' selected' : ''}>${esc(d)}</option>`).join('');
   return `<div class="adm__form" data-form="${i}">
     <label>اسم الخدمة</label>
     <input data-f="name" data-i="${i}" type="text" value="${esc(v.name || '')}">
+    <label>الاسم بالإنجليزي <span class="adm__en">English name</span></label>
+    <input data-f="nameEn" data-i="${i}" type="text" dir="ltr" lang="en" placeholder="Monthly Marketing Plan" value="${esc(v.nameEn || '')}">
     <div class="adm__row adm__row--wide" style="padding:0">
       <div><label>الكود</label><input data-f="code" data-i="${i}" type="text" value="${esc(v.code || '')}"></div>
       <div><label>القسم</label><select data-f="division" data-i="${i}">${divs}</select></div>
@@ -3983,6 +3993,10 @@ function admItemForm(it, i) {
       <div><label>الوحدة</label><input data-f="unit" data-i="${i}" type="text" value="${esc(v.unit || '')}"></div>
     </div>
     <div class="adm__row adm__row--wide" style="padding:0">
+      <div><label>الوحدة بالإنجليزي <span class="adm__en">Unit</span></label><input data-f="unitEn" data-i="${i}" type="text" dir="ltr" lang="en" placeholder="Monthly" value="${esc(v.unitEn || '')}"></div>
+      <div><label>المجموعة بالإنجليزي <span class="adm__en">Group</span></label><input data-f="grpEn" data-i="${i}" type="text" dir="ltr" lang="en" placeholder="Planning &amp; Setup" value="${esc(v.grpEn || '')}"></div>
+    </div>
+    <div class="adm__row adm__row--wide" style="padding:0">
       <div><label>المجموعة</label><input data-f="group" data-i="${i}" type="text" value="${esc(v.group || '')}"></div>
       <div><label>الترتيب</label><input data-f="order" data-i="${i}" type="number" step="1" value="${Number(v.order) || 999}" inputmode="numeric"></div>
     </div>
@@ -3990,6 +4004,8 @@ function admItemForm(it, i) {
     <textarea data-f="note" data-i="${i}">${esc(v.note || '')}</textarea>
     <label>اللي بتشملها</label>
     <textarea data-f="what" data-i="${i}">${esc(v.what || '')}</textarea>
+    <label>اللي بتشملها بالإنجليزي <span class="adm__en">Scope of service</span></label>
+    <textarea data-f="whatEn" data-i="${i}" dir="ltr" lang="en" rows="5" placeholder="One line per bullet&#10;Setting the month's goals&#10;Defining the audience…">${esc(String(v.whatEn || '').split('؛').join('\n'))}</textarea>
     <label>ملاحظة السعر</label>
     <input data-f="priceNote" data-i="${i}" type="text" value="${esc(v.priceNote || '')}">
     <div class="adm__foot">
@@ -4010,11 +4026,13 @@ function admPkgHtml() {
   return `
     <div class="adm__note">بنود الباقة وسعرها. أي تعديل هنا بيوصل للسيلز بعد الحفظ.</div>
     <label>اسم الباقة</label><input data-pk="name" type="text" value="${esc(p.name || '')}">
+    <label>اسم الباقة بالإنجليزي <span class="adm__en">Package name</span></label><input data-pk="nameEn" type="text" dir="ltr" lang="en" value="${esc(p.nameEn || '')}">
     <div class="adm__row adm__row--wide" style="padding:0">
       <div><label>السعر</label><input data-pk="price" type="number" min="0" step="500" value="${Number(p.price) || 0}" inputmode="numeric"></div>
       <div><label>الوحدة</label><input data-pk="unit" type="text" value="${esc(p.unit || '')}"></div>
     </div>
     <label>جملة «تشمل الباقة»</label><textarea data-pk="includes">${esc(p.includes || '')}</textarea>
+    <label>جملة «تشمل الباقة» بالإنجليزي <span class="adm__en">Includes</span></label><textarea data-pk="includesEn" dir="ltr" lang="en" rows="3">${esc(p.includesEn || '')}</textarea>
     <div style="margin:12px 0">${items}</div>
     <div class="adm__foot">
       <button class="adm__btn adm__btn--primary" type="button" data-a="savePkg">حفظ الباقة</button>
@@ -4281,7 +4299,7 @@ document.addEventListener('input', e => {
   if (d.f) {
     const i = Number(d.i);
     if (i < 0) {
-      if (!ADM.draft) ADM.draft = { code: '', division: ADM.divisions[0] || 'سوشيال ميديا', name: '', unit: 'شهري', price: 0, type: 'service', order: 999, group: '', note: '', what: '', limits: '', priceNote: '' };
+      if (!ADM.draft) ADM.draft = { code: '', division: ADM.divisions[0] || 'سوشيال ميديا', name: '', unit: 'شهري', price: 0, type: 'service', order: 999, group: '', note: '', what: '', limits: '', priceNote: '', nameEn: '', unitEn: '', whatEn: '', grpEn: '', divisionEn: '' };
       ADM.draft[d.f] = d.f === 'price' || d.f === 'order' ? Number(t.value) : t.value;
       return;
     }
