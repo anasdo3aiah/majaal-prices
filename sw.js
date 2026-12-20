@@ -4,7 +4,7 @@
    - كاش باسم جديد مع كل نشر، والقديم بيتشال.
    - skipWaiting + clients.claim: العامل القديم ما يقدرش يمسك الصفحة.
 */
-const CACHE = 'majaal-prices-v23';
+const CACHE = 'majaal-prices-v24';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

@@ -336,24 +336,25 @@ body.show-preview .preview{display:block}
 .div-head__count{font-size:10.5pt;color:var(--muted);white-space:nowrap}
 .div-head__rule{flex:1;height:1px;background:var(--line);margin-inline:1mm}
 
-.item{padding:1.7mm 0 1.5mm;border-bottom:1px dashed var(--line);break-inside:avoid}
+.item{padding:1.35mm 0 1.15mm;border-bottom:1px dashed var(--line);break-inside:avoid}
 .item:last-of-type{border-bottom:0}
 .item__top{display:flex;align-items:baseline;justify-content:space-between;gap:4mm}
 .item__title{min-width:0}
-.item__name{font-family:var(--f-disp);font-weight:800;font-size:14pt;line-height:1.3}
+.item__name{font-family:var(--f-disp);font-weight:800;font-size:16pt;line-height:1.3}
 .item__chips{display:flex;flex-wrap:wrap;gap:1.4mm;margin-top:1mm}
 .item__chip{font-size:10.5pt;padding:.4mm 2.2mm;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);background:#fbfaf7;font-family:var(--f-disp);font-weight:600}
 .item__chip--special{color:var(--gold);border-color:var(--gold);background:#fff;font-weight:700}
 .item__chip--ad{color:#276b48;border-color:#cfe4d9;background:#f3f8f5}
 .item__amount{text-align:end;flex:none;min-width:34mm}
-.item__qty{font-size:11pt;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
+.item__qty{font-size:13pt;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
 .item__total{font-family:var(--f-disp);font-weight:800;font-size:15.5pt;font-variant-numeric:tabular-nums;line-height:1.25}
-.item__scope{font-size:10.5pt;line-height:1.45;color:#42516a;margin-top:1.4mm;max-width:170mm}
+.item__scope{font-size:14pt;line-height:1.45;color:#42516a;margin-top:1.4mm;max-width:170mm}
 .item__scope-list{margin:.9mm 0 0;padding:0;list-style:none}
-.item__scope-list li{position:relative;padding-right:3.6mm;font-size:10.5pt;line-height:1.42;color:#42516a}
-.item__scope-list li + li{margin-top:.45mm}
+.item__scope-list--2col{columns:2;column-gap:7mm}
+.item__scope-list li{position:relative;padding-right:3.6mm;font-size:14pt;line-height:1.36;color:#42516a}
+.item__scope-list li + li{margin-top:.28mm}
 .item__scope-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:700}
-.item__break{display:flex;flex-wrap:wrap;gap:1.8mm 5mm;margin-top:1.6mm;padding:1.8mm 2.8mm;background:#f6f4ee;border-radius:1.4mm;font-size:10.5pt;color:var(--ink-2)}
+.item__break{display:flex;flex-wrap:wrap;gap:1.8mm 5mm;margin-top:1.6mm;padding:1.8mm 2.8mm;background:#f6f4ee;border-radius:1.4mm;font-size:13pt;color:var(--ink-2)}
 .item__break b{font-variant-numeric:tabular-nums;font-family:var(--f-disp)}
 .item__break .sep{color:var(--line-2)}
 .div-sub{display:flex;align-items:center;justify-content:space-between;gap:4mm;margin-top:1.8mm;padding:1.6mm 3mm;background:#f6f4ee;border-radius:1.6mm}
@@ -891,7 +892,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v23</span>
+    <span class="drawer__ver" id="buildVer">v24</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -940,9 +941,9 @@ body.gate-open{overflow:hidden}
         <input type="text" id="fCompany" autocomplete="off" placeholder="مدرسة دريم إيدل">
       </div>
         <div class="field">
-          <label for="fPhone">رقم التليفون في فوتر العرض</label>
+          <label for="fPhone">رقم تليفون السيلز (يظهر في فوتر العرض)</label>
           <input type="tel" id="fPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
-          <span class="hint">بيطبع في فوتر العرض جنب اسم مجال.</span>
+          <span class="hint">اكتب رقمك هنا وبيطبع في الفوتر جنب majaalagency.com.</span>
         </div>
     </div>
     <div class="grid-2" style="margin-top:10px">
@@ -1002,7 +1003,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v23</span>
+      <span class="gate__ver">v24</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1049,6 +1050,8 @@ const VAT_RATE = 0.14;        // ضريبة القيمة المضافة
 const AD_TAX_RATE = 0.14;     // الضريبة جوّه زيادة الـ20% بتاعة المصروف الإعلاني
 const AD_ADMIN_RATE = 0.06;   // الرسوم الإدارية جوّه نفس الزيادة
 const AD_UPLIFT_RATE = AD_TAX_RATE + AD_ADMIN_RATE;   // 20%
+/* أيام الحملة: حملة الـ10 أيام = 10، والإدارة الشهرية = الشهر */
+const CAMPAIGN_DAYS = { 'MB-001': 10, 'MB-002': 10, 'SM-010': 30, 'SM-011': 30 };
 const MB_THRESHOLD = 20000;   // حد قاعدة Media Buying
 const MB_FEE_RATE = 0.20;     // نسبة الأتعاب فوق الحد
 
@@ -1056,6 +1059,14 @@ const VALID_DAYS = 5;   // أيام عمل (الأحد–الخميس)
 
 const OLD_DEFAULT_NOTES = 'الأسعار بالجنيه المصري. العرض ساري حتى التاريخ المذكور أعلاه. أي بند خارج نطاق العمل المذكور يُسعّر منفصلًا قبل التنفيذ.';
 const DEFAULT_NOTES = 'العرض ساري حتى التاريخ المذكور أعلاه. أي بند خارج نطاق العمل المذكور يُسعّر منفصلًا قبل التنفيذ.';
+
+/* أي نص قديم فيه سطر الأسعار بالجنيه بيتشال من الملاحظات عند التحميل */
+function stripCurrencyNote(txt) {
+  return String(txt || '')
+    .replace(/\s*الأسعار\s+بالجنيه\s+المصري\s*[.،]?/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
 const STORE = { draft: 'majaal-prices:draft:v2', saved: 'majaal-prices:saved:v2', seq: 'majaal-prices:seq:v1' };
 
@@ -1223,6 +1234,25 @@ function mediaFee(budget, campaigns, code) {
   return { base: perCampaign * q, rule: 'per', perCampaign, budget: b };
 }
 
+function campaignDays() {
+  let d = 0;
+  state.lines.forEach(l => {
+    if (isPackageLine(l)) return;
+    const v = CAMPAIGN_DAYS[l.code];
+    if (v && v > d) d = v;
+  });
+  return d;
+}
+
+/* عدد أيام المصروف الإعلاني بيتحدد من الحملة اللي في العرض، إلا لو اتعدّل بالإيد */
+function syncAdDays() {
+  const auto = campaignDays();
+  if (!auto) return;
+  state.lines.forEach(l => {
+    if (l.type === 'adspend' && !l.daysManual && l.days !== auto) l.days = auto;
+  });
+}
+
 function lineMath(line) {
   if (line.type === 'adspend') {
     /* المصروف الإعلاني بقى بالمبلغ اليومي × عدد الأيام — مفيش مبلغ إجمالي يدخل بالإيد */
@@ -1345,6 +1375,7 @@ function loadDraft() {
     state = Object.assign(freshState(''), d);
     delete state.needs;
     if (state.notes === OLD_DEFAULT_NOTES) state.notes = DEFAULT_NOTES;
+    state.notes = stripCurrencyNote(state.notes);
     if (!state.discountValue && Number(state.discount) > 0) { state.discountMode = 'amount'; state.discountValue = Number(state.discount) || 0; }
     state.lines = state.lines.filter(l => isPackageLine(l) ? true : byCode(l.code)).map(l => Object.assign({ id: uid() }, l));
     migrateAdLines(state);
@@ -1725,7 +1756,7 @@ function adRow(line) {
   <div class="line" data-line="${esc(line.id)}" style="border-color:#cfe4d9;background:#f8fbf9">
     ${shellTop(line, `<span class="chip line__code">AD-001</span><span class="chip chip--ad">مصروف إعلاني — مش أتعاب وكالة</span>`, m.total, null)}
     <div class="sub-box">
-      <div class="sub-box__head"><span>المبلغ اليومي</span><span>عدد الأيام</span></div>
+      <div class="sub-box__head"><span>المبلغ اليومي (اللي بتدفعه للمنصة في اليوم)</span><span>أيام الحملة</span></div>
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
         <span class="unit-suffix">ج.م / يوم</span>
@@ -1966,14 +1997,13 @@ function sheetHTML() {
     ? `<section class="doc-notes"><div class="doc-notes__label">ملاحظات وشروط</div><div class="doc-notes__body">${esc(state.notes.trim())}</div></section>`
     : '';
 
-  const contactBits = [BRAND.site, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
   const footPhone = String(state.phone || '').trim();
+  const contactBits = [BRAND.site, footPhone, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
 
   const foot = `
     <footer class="doc-foot">
       <div>
         <div class="doc-foot__brand">${esc(BRAND.name)}</div>
-        ${footPhone ? `<div class="doc-foot__phone">${esc(footPhone)}</div>` : ''}
         <div class="doc-foot__line">${contactBits || '&nbsp;'}</div>
       </div>
       <div class="doc-foot__right">
@@ -1995,7 +2025,9 @@ function docChips(code, unit, extra) {
 function scopeList(text) {
   const parts = String(text || '').split('؛').map(x => x.trim()).filter(Boolean);
   if (!parts.length) return '';
-  return `<ul class="item__scope-list">${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  /* القوائم الطويلة بتتقسم عمودين عشان البند ما يطولش الصفحة كلها */
+  const two = parts.length >= 6 ? ' item__scope-list--2col' : '';
+  return `<ul class="item__scope-list${two}">${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 
 function docItem(line) {
@@ -2030,9 +2062,6 @@ function docService(line) {
 function docMedia(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
-  const rule = m.rule === 'pct'
-    ? `الأتعاب 20% من إجمالي الميزانية (${fmtNum(m.budget)} ج.م)`
-    : `الأتعاب ${fmtNum(m.perCampaign)} ج.م للحملة حتى 10 أيام — الميزانية الإعلانية حتى ${fmtNum(MB_THRESHOLD)} ج.م`;
   return `
   <div class="item">
     <div class="item__top">
@@ -2046,7 +2075,6 @@ function docMedia(line) {
       </div>
     </div>
     <div class="item__scope"><b>نطاق الخدمة:</b>${scopeList(c.what)}</div>
-    <div class="item__break"><span>أساس الأتعاب: <b>${esc(rule)}</b></span><span class="sep">|</span><span>المصروف الإعلاني منفصل</span></div>
   </div>`;
 }
 
@@ -2158,6 +2186,7 @@ function fitSheet() {
 }
 
 function renderAll() {
+  syncAdDays();
   $('#fNo').value = state.no;
   $('#fDate').value = state.date;
 
@@ -2250,6 +2279,7 @@ function refreshLineUI(line) {
 }
 
 function afterLinesChange() {
+  syncAdDays();
   refreshCatCtls();
   renderLines();
   renderCatalogue();
@@ -2288,7 +2318,7 @@ function addLine(code) {
     return;
   }
   if (c.type === 'media') state.lines.push({ id: uid(), type: 'media', code, name: c.name, qty: 1, budget: 0, override: null });
-  else if (c.type === 'adspend') state.lines.push({ id: uid(), type: 'adspend', code, name: c.name, daily: 0, days: 0 });
+  else if (c.type === 'adspend') state.lines.push({ id: uid(), type: 'adspend', code, name: c.name, daily: 0, days: campaignDays() });
   else state.lines.push({ id: uid(), type: 'service', code, name: c.name, qty: 1, price: c.price });
   afterLinesChange();
   toast(`اتضاف: ${c.name}`);
@@ -2578,7 +2608,7 @@ document.addEventListener('input', e => {
   }
   if (d.days) {
     const line = state.lines.find(l => l.id === d.days);
-    if (line) { line.days = has ? Math.min(366, Math.floor(val)) : 0; refreshLineUI(line); }
+    if (line) { line.days = has ? Math.min(366, Math.floor(val)) : 0; line.daysManual = true; refreshLineUI(line); }
     return;
   }
 });
@@ -3188,6 +3218,7 @@ function openSaved(no) {
   state = Object.assign(freshState(s.no), saved);
   delete state.needs;
   if (state.notes === OLD_DEFAULT_NOTES) state.notes = DEFAULT_NOTES;
+  state.notes = stripCurrencyNote(state.notes);
   if (!state.discountValue && Number(state.discount) > 0) { state.discountMode = 'amount'; state.discountValue = Number(state.discount) || 0; }
   state.no = s.no;
   state.lines = (state.lines || []).filter(l => isPackageLine(l) ? true : byCode(l.code)).map(l => Object.assign({ id: uid() }, l));
@@ -3292,11 +3323,16 @@ function init() {
       if (printing) { pendingReload = true; return; }
       location.reload();
     });
+    let swReg = null;
+    const checkUpdate = () => { if (swReg) swReg.update().catch(() => {}); };
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-        .then(reg => { reg.update().catch(() => {}); })
+        .then(reg => { swReg = reg; checkUpdate(); })
         .catch(() => {});
     });
+    /* كمان كل شوية، ولما يرجع للتطبيق: عشان النسخة القديمة ما تفضلش مفتوحة */
+    setInterval(checkUpdate, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   }
   if (document.fonts) document.fonts.ready.then(() => fitSheet());
 }
