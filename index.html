@@ -379,6 +379,7 @@ body.show-preview .preview{display:block}
 .doc-foot{margin-top:3.2mm;padding-top:2mm;border-top:2px solid var(--navy);display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;break-inside:avoid}
 .doc-foot__brand{font-family:var(--f-disp);font-weight:800;font-size:13pt;color:var(--navy)}
 .doc-foot__line{font-size:10.5pt;color:var(--muted);margin-top:.8mm}
+.doc-foot__phone{font-family:var(--f-disp);font-weight:700;font-size:11.5pt;color:var(--navy);margin-top:1mm;direction:ltr;unicode-bidi:isolate}
 .doc-foot__right{text-align:end;font-size:10.5pt;color:var(--muted)}
 .doc-foot__thanks{font-family:var(--f-disp);font-weight:700;font-size:11pt;color:var(--gold);margin-bottom:.8mm}
 
@@ -886,7 +887,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v15</span>
+    <span class="drawer__ver" id="buildVer">v16</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -934,6 +935,11 @@ body.gate-open{overflow:hidden}
         <label for="fCompany">الجهة / الشركة</label>
         <input type="text" id="fCompany" autocomplete="off" placeholder="مدرسة دريم إيدل">
       </div>
+        <div class="field">
+          <label for="fPhone">رقم التليفون في فوتر العرض</label>
+          <input type="tel" id="fPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
+          <span class="hint">بيطبع في فوتر العرض جنب اسم مجال.</span>
+        </div>
     </div>
     <div class="grid-2" style="margin-top:10px">
       <div class="field">
@@ -992,7 +998,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v15</span>
+      <span class="gate__ver">v16</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1002,7 +1008,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v15</div>
+    <div class="gate__foot">مجال — عرض سعر · v16</div>
   </form>
 </div>
 
@@ -1167,6 +1173,7 @@ let state = {
   validUntil: addBusinessDays(todayISO(), settings.validDays),
   client: '',
   company: '',
+  phone: '',
   notes: DEFAULT_NOTES,
   vat: false,            // ضريبة القيمة المضافة (مقفولة افتراضيًا)
   discount: 0,           // للتوافق مع العروض القديمة
@@ -1892,17 +1899,17 @@ function sheetHTML() {
     : '';
 
   const contactBits = [BRAND.site, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
+  const footPhone = String(state.phone || '').trim();
 
   const foot = `
     <footer class="doc-foot">
       <div>
         <div class="doc-foot__brand">${esc(BRAND.name)}</div>
+        ${footPhone ? `<div class="doc-foot__phone">${esc(footPhone)}</div>` : ''}
         <div class="doc-foot__line">${contactBits || '&nbsp;'}</div>
       </div>
       <div class="doc-foot__right">
         <div class="doc-foot__thanks">شكرًا لثقتكم</div>
-        <div class="doc-foot__line">الأسعار بالجنيه المصري</div>
-        <div class="doc-foot__line">${esc(state.no || '')}</div>
       </div>
     </footer>`;
 
@@ -2088,6 +2095,7 @@ function renderAll() {
 
   $('#fClient').value = state.client;
   $('#fCompany').value = state.company;
+  $('#fPhone').value = state.phone || '';
   $('#fNotes').value = state.notes;
   $('#fDateHint').textContent = fmtDate(state.date);
   const vn = $('#validNote');
@@ -2397,6 +2405,7 @@ document.addEventListener('input', e => {
   if (t.id === 'fSearch') { ui.search = t.value; renderCatalogue(); return; }
   if (t.id === 'fClient') { state.client = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fCompany') { state.company = t.value; scheduleSheet(); saveDraft(); return; }
+  if (t.id === 'fPhone') { state.phone = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fNotes') { state.notes = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fDiscount') {
     const mode = state.discountMode === 'percent' ? 'percent' : 'amount';
@@ -3076,9 +3085,22 @@ function freshState(no) {
     no: no || nextQuoteNo(),
     date: todayISO(),
     validUntil: addBusinessDays(todayISO(), settings.validDays),
-    client: '', company: '', notes: DEFAULT_NOTES,
+    client: '', company: '', phone: '', notes: DEFAULT_NOTES,
     vat: false, discount: 0, discountMode: 'percent', discountValue: 0, lines: []
   };
+}
+
+/* نقفل شاشة المعاينة/الطباعة ونرجّع الشاشة لتقسيمة الكتالوج + المعاينة العادية */
+function closeDocViews() {
+  document.body.classList.remove('show-preview');
+  document.body.classList.remove('doc-hidden');
+  const dd = $('#docDlg');
+  if (dd) { dd.classList.remove('is-open'); dd.setAttribute('aria-hidden', 'true'); }
+  const sd = $('#setDlg');
+  if (sd) { sd.classList.remove('is-open'); sd.setAttribute('aria-hidden', 'true'); }
+  openDrawer(false);
+  ui.view = 'build';
+  $$('.viewtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === 'build')));
 }
 
 function newQuote() {
@@ -3087,10 +3109,10 @@ function newQuote() {
   lastRemoved = null;
   clearTimeout(undoTimer);
   $('#undoBar').classList.remove('is-open');
+  closeDocViews();
   renderAll();
   saveDraft(true);
-  openDrawer(false);
-  setView('build');
+  setTimeout(() => { window.scrollTo({ top: 0, behavior: 'auto' }); fitSheet(); }, 30);
   toast('عرض جديد ' + state.no);
 }
 
