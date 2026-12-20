@@ -917,7 +917,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v25</span>
+    <span class="drawer__ver" id="buildVer">v26</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1028,7 +1028,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v25</span>
+      <span class="gate__ver">v26</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -2059,6 +2059,14 @@ function scopeList(text) {
   return `<ul class="item__scope-list${two}">${parts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 
+/* جملة شرح زيادة الـ20% جاية من الكتالوج («تُضاف زيادة 20% على المصروف الصافي …») ومش بتطبع مع العميل.
+   الـ20% نفسها بتفضل متطبّعة في البند وفي الإجمالي، وتفصيلها (ضريبة 14% + مصاريف إدارية 6%) في سطر الحساب. */
+function stripAdUpliftNote(text) {
+  return String(text || '').split('؛').map(x => x.trim())
+    .filter(x => x && !/زيادة\s*20\s*%/.test(x))
+    .join('؛');
+}
+
 function docItem(line) {
   if (line.type === 'package') return docPackage(line);
   if (line.type === 'media') return docMedia(line);
@@ -2110,6 +2118,7 @@ function docMedia(line) {
 function docAd(line) {
   const c = byCode('AD-001');
   const m = lineMath(line);
+  const adScope = stripAdUpliftNote(c.what);
   const calc = (m.daily > 0 && m.days > 0)
     ? `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`
     : `صافي ${fmtNum(m.net)} ج.م`;
@@ -2131,7 +2140,7 @@ function docAd(line) {
       <span>مصاريف إدارية 6% <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
       <span>إجمالي المصروف الإعلاني <b>${fmtNum(m.total)}</b> ج.م</span>
     </div>
-    <div class="item__scope">${scopeList(c.what)}</div>
+    ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
   </div>`;
 }
 
