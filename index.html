@@ -382,6 +382,7 @@ body.show-preview .preview{display:block}
 .doc-foot__brand{font-family:var(--f-disp);font-weight:800;font-size:13pt;color:var(--navy)}
 .doc-foot__line{font-size:10.5pt;color:var(--muted);margin-top:.8mm}
 .doc-foot__phone{font-family:var(--f-disp);font-weight:700;font-size:11.5pt;color:var(--navy);margin-top:1mm;direction:ltr;unicode-bidi:isolate}
+.doc-foot__sales{font-family:var(--f-disp);font-weight:700;font-size:11.5pt;color:var(--navy);margin-top:1mm}
 .doc-foot__right{text-align:end;font-size:10.5pt;color:var(--muted)}
 .doc-foot__thanks{font-family:var(--f-disp);font-weight:700;font-size:11pt;color:var(--gold);margin-bottom:.8mm}
 
@@ -848,6 +849,29 @@ body.gate-open{overflow:hidden}
       </div>
     </section>
 
+    <!-- بيانات السيلز: بتتطبع في فوتر العرض -->
+    <section class="card" id="salesCard">
+      <div class="card__head">
+        <h2 class="card__title">بيانات السيلز</h2>
+        <span class="card__note">بتظهر في فوتر العرض</span>
+      </div>
+      <div class="card__body">
+        <div class="grid-2">
+          <div class="field">
+            <label for="fSales">اسم السيلز</label>
+            <input type="text" id="fSales" autocomplete="off" placeholder="اسمك">
+          </div>
+          <div class="field">
+            <label for="fSalesPhone">رقم تليفون السيلز</label>
+            <input type="tel" id="fSalesPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <span class="hint">اكتب اسمك ورقمك هنا قبل ما تطبع — الاسم بيطبع في الفوتر تحت اسم مجال، والرقم جنب majaalagency.com.</span>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- شريط الإجمالي الثابت -->
@@ -893,7 +917,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v24</span>
+    <span class="drawer__ver" id="buildVer">v25</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -944,7 +968,7 @@ body.gate-open{overflow:hidden}
         <div class="field field--wide">
           <label for="fPhone">رقم تليفون السيلز (يظهر في فوتر العرض)</label>
           <input type="tel" id="fPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
-          <span class="hint">اكتب رقمك هنا وبيطبع في الفوتر جنب majaalagency.com.</span>
+          <span class="hint">نفس خانة «رقم تليفون السيلز» اللي في آخر شاشة الكتالوج — بيتزامنوا وبيطبع في الفوتر جنب majaalagency.com.</span>
         </div>
     </div>
     <div class="grid-2" style="margin-top:10px">
@@ -1004,7 +1028,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v24</span>
+      <span class="gate__ver">v25</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1210,6 +1234,7 @@ let state = {
   client: '',
   company: '',
   phone: '',
+  sales: '',             // اسم السيلز — بيطبع في فوتر العرض
   notes: DEFAULT_NOTES,
   vat: false,            // ضريبة القيمة المضافة (مقفولة افتراضيًا)
   discount: 0,           // للتوافق مع العروض القديمة
@@ -1999,13 +2024,16 @@ function sheetHTML() {
     : '';
 
   const footPhone = String(state.phone || '').trim();
+  const salesName = String(state.sales || '').trim();
   const contactBits = [BRAND.site, footPhone, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
+  const salesLine = salesName ? `<div class="doc-foot__sales">السيلز: ${esc(salesName)}</div>` : '';
 
   const foot = `
     <footer class="doc-foot">
       <div>
         <div class="doc-foot__brand">${esc(BRAND.name)}</div>
         <div class="doc-foot__line">${contactBits || '&nbsp;'}</div>
+        ${salesLine}
       </div>
       <div class="doc-foot__right">
         <div class="doc-foot__thanks">شكرًا لثقتكم</div>
@@ -2186,6 +2214,15 @@ function fitSheet() {
   if (inn) inn.disabled = s >= MAX_ZOOM - 0.001;
 }
 
+/* خانتين السيلز في آخر الكتالوج وخانة الرقم اللي في «بيانات العميل» كلهم على نفس القيمة */
+function syncSalesInputs(exceptId) {
+  [['fSales', state.sales || ''], ['fSalesPhone', state.phone || ''], ['fPhone', state.phone || '']].forEach(p => {
+    if (p[0] === exceptId) return;
+    const el = $('#' + p[0]);
+    if (el && el.value !== p[1]) el.value = p[1];
+  });
+}
+
 function renderAll() {
   syncAdDays();
   $('#fNo').value = state.no;
@@ -2193,7 +2230,7 @@ function renderAll() {
 
   $('#fClient').value = state.client;
   $('#fCompany').value = state.company;
-  $('#fPhone').value = state.phone || '';
+  syncSalesInputs(null);
   $('#fNotes').value = state.notes;
   $('#fDateHint').textContent = fmtDate(state.date);
   const vn = $('#validNote');
@@ -2541,7 +2578,8 @@ document.addEventListener('input', e => {
   if (t.id === 'fSearch') { ui.search = t.value; renderCatalogue(); return; }
   if (t.id === 'fClient') { state.client = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fCompany') { state.company = t.value; scheduleSheet(); saveDraft(); return; }
-  if (t.id === 'fPhone') { state.phone = t.value; scheduleSheet(); saveDraft(); return; }
+  if (t.id === 'fSales') { state.sales = t.value; syncSalesInputs('fSales'); scheduleSheet(); saveDraft(); return; }
+  if (t.id === 'fSalesPhone' || t.id === 'fPhone') { state.phone = t.value; syncSalesInputs(t.id); scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fNotes') { state.notes = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fDiscount') {
     const mode = state.discountMode === 'percent' ? 'percent' : 'amount';
@@ -3238,7 +3276,7 @@ function freshState(no) {
     no: no || nextQuoteNo(),
     date: todayISO(),
     validUntil: addBusinessDays(todayISO(), settings.validDays),
-    client: '', company: '', phone: '', notes: DEFAULT_NOTES,
+    client: '', company: '', phone: '', sales: '', notes: DEFAULT_NOTES,
     vat: false, discount: 0, discountMode: 'percent', discountValue: 0, lines: []
   };
 }
