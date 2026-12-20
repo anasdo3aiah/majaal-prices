@@ -891,7 +891,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v22</span>
+    <span class="drawer__ver" id="buildVer">v23</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1002,7 +1002,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v22</span>
+      <span class="gate__ver">v23</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1150,7 +1150,7 @@ const ADS_CAMPAIGN_X = 'MB-002', ADS_MONTHLY_X = 'SM-011', EXTRA_PLATFORM = 'SM-
 const EXTRA_ONLY = [ADS_CAMPAIGN_X, ADS_MONTHLY_X];
 const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
 /* بنود المنصة الإضافية: كل بند بياخد اسم منصة، وكل منصة بتبقى بند لوحده */
-const PLATFORM_CODES = [MGMT_ADD, ADS_CAMPAIGN_X, ADS_MONTHLY_X];
+const PLATFORM_CODES = [MGMT_ADD, ADS_CAMPAIGN_X, ADS_MONTHLY_X, 'SM-004', 'SM-007'];
 const isPlatformLine = code => PLATFORM_CODES.indexOf(code) >= 0;
 const extraPlatformReady = () => !!lineByCode(EXTRA_PLATFORM);
 /* البنود اللي بتظهر في الكتالوج دلوقتي */
@@ -1584,6 +1584,21 @@ function lineDisplayName(line) {
   const p = platformName(line);
   if (!isPlatformLine(line.code) || !p) return base;
   return base.replace(' على منصة إضافية', '') + ' — ' + p;
+}
+
+/* اسم المنصة إجباري قبل ما العرض يتطبع أو يتنزّل */
+function firstUnnamedPlatform() {
+  return state.lines.find(l => isPlatformLine(l.code) && !platformName(l)) || null;
+}
+
+function blockForPlatform() {
+  const l = firstUnnamedPlatform();
+  if (!l) return false;
+  const c = byCode(l.code);
+  toast(`اكتب اسم المنصة في بند «${c ? c.name : l.name}» الأول`);
+  const el = document.querySelector(`[data-line="${l.id}"] [data-platform]`);
+  if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); }
+  return true;
 }
 
 function platformField(line, inSub) {
@@ -2903,6 +2918,7 @@ async function makeQuotePdf() {
 async function downloadPdf() {
   if (pdfBusy) return;
   if (!state.lines.length) { toast('ضيف بند واحد على الأقل قبل التحميل'); return; }
+  if (blockForPlatform()) return;
   pdfBusy = true;
   const btn = document.getElementById('btnPdf');
   const btn2 = document.getElementById('btnPdf2');
@@ -2934,6 +2950,7 @@ $('#btnNewFromPreview').addEventListener('click', startNewQuote);
    ============================================================================ */
 function openDocStep() {
   if (!state.lines.length) { toast('ضيف بند واحد على الأقل'); return; }
+  if (blockForPlatform()) return;
   renderAll();
   $('#quoteNoNote').textContent = state.no;
   const dlg = $('#docDlg');
