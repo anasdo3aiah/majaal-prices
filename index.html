@@ -284,9 +284,15 @@ body.show-preview .preview{display:block}
   .preview__frame{overflow:auto}
 }
 .preview__bar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding:9px 13px;border-bottom:1px solid var(--line);background:#fbf9f5;flex:none;
 }
+.preview__acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+@media (max-width:700px){
+  .preview__acts{width:100%;margin-inline-start:0;padding-top:2px}
+  .preview__acts .btn{flex:1 1 0;min-height:38px;justify-content:center;padding:0 8px;font-size:12.5px}
+}
+@media print{.preview__acts{display:none!important}}
 .preview__title{font-family:var(--f-disp);font-weight:700;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
 .preview__title span{font-size:10.5px;color:var(--muted);font-weight:600;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px}
 .zoom{display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
@@ -434,6 +440,28 @@ body.show-preview .preview{display:block}
   .doc-head{break-after:avoid}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== نسخة الـ PDF: نفس ورقة الطباعة بالحرف، بس جوه صفحة مخفية بنصورها ===== */
+.pdfdoc{
+  position:fixed;top:0;left:-20000px;width:210mm;z-index:-1;
+  background:#fff;color:var(--ink);font-size:10.5pt;line-height:1.7;
+  padding:0;margin:0;
+}
+.pdfdoc .pdfsheet{
+  width:188mm;min-height:0;padding:0;margin:0;transform:none;
+  box-shadow:none;border:0;border-radius:0;background:#fff;font-size:10.5pt;
+}
+.pdfdoc .doc-client{margin-top:5mm}
+.pdfdoc .div-block{margin-top:4.5mm}
+.pdfdoc .doc-totals{margin-top:5mm}
+.pdfdoc .doc-notes{margin-top:4mm}
+.pdfdoc .doc-foot{margin-top:5mm}
+.pdfdoc .pkg-tbl--doc td{padding:.7mm 1.4mm}
+.pdfdoc .pkg-note--doc{margin-top:1.2mm;line-height:1.5}
+.pdfdoc .pkg-block .item__top{padding-bottom:0}
+.pdfdoc .item{padding:1.6mm 0 1.4mm}
+.pdfdoc .item__scope{line-height:1.42}
+.pdfdoc .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* ===== إضافات: باقة، ميديا باينج، مصروف إعلاني، إعدادات الضريبة ===== */
 .line__code{font-family:var(--f-disp);font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .line__unit{font-size:11.5px;color:var(--muted);font-weight:600;max-width:190px;line-height:1.35}
@@ -619,13 +647,23 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 /* ================= لوحة الإدارة ================= */
 .btn--admin{background:#f4d58d!important;border-color:#e8c56a!important;color:#0b1f33!important;font-weight:800!important}
 @media (max-width:470px){
+  .appbar .brand{display:none!important}
   #btnShare .lbl-share{display:none}
   #btnShare{padding:0 10px}
+  #btnPrint{padding:0 9px}
+  .btn--pdf{padding:0 9px}
   .btn--admin{padding:0 8px!important;font-size:12.5px!important}
   .appbar{padding-inline:10px!important}
   .appbar__actions{gap:6px!important}
   .brand{gap:8px!important}
   .brand__text{display:none!important}
+}
+/* على الشاشات الضيقة جدًا: مسافات أضيق عشان زراير الشريط تدخل كلها */
+@media (max-width:340px){#btnPrint{display:none}}
+@media (max-width:380px){
+  .appbar{padding-inline:6px!important}
+  .appbar__actions{gap:4px!important}
+  .appbar__actions .btn{padding:0 6px}
 }
 .gate__ver{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--muted,#6b7785);
   border:1px solid var(--line-2,#e3e0d8);border-radius:999px;padding:2px 8px;background:#fbfaf7}
@@ -728,9 +766,13 @@ body.gate-open{overflow:hidden}
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
       <span class="lbl-share">شير</span>
     </button>
-    <button class="btn btn--primary btn--sm" id="btnPrint" type="button">
+    <button class="btn btn--ghost btn--sm" id="btnPrint" type="button">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-      <span class="lbl-full">طباعة / PDF</span><span class="lbl-short">PDF</span>
+      <span class="lbl-full">طباعة</span><span class="lbl-short">طباعة</span>
+    </button>
+    <button class="btn btn--primary btn--sm btn--pdf" id="btnPdf" type="button" aria-label="تحميل العرض PDF">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      <span>PDF</span>
     </button>
   </div>
 </header>
@@ -820,6 +862,11 @@ body.gate-open{overflow:hidden}
         <span id="zoomLabel">100%</span>
         <button type="button" id="zoomIn" aria-label="تكبير">+</button>
       </div>
+      <div class="preview__acts">
+        <button class="btn btn--soft btn--sm" type="button" id="btnNewFromPreview">+ عرض جديد</button>
+        <button class="btn btn--soft btn--sm" type="button" id="btnPrint2">طباعة</button>
+        <button class="btn btn--primary btn--sm" type="button" id="btnPdf2">تحميل PDF</button>
+      </div>
     </div>
     <div class="preview__frame" id="previewFrame">
       <div class="sheet-scale" id="sheetScale">
@@ -839,7 +886,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v14</span>
+    <span class="drawer__ver" id="buildVer">v15</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -945,7 +992,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v14</span>
+      <span class="gate__ver">v15</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -955,7 +1002,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v14</div>
+    <div class="gate__foot">مجال — عرض سعر · v15</div>
   </form>
 </div>
 
@@ -1147,9 +1194,12 @@ function mediaFee(budget, campaigns) {
 
 function lineMath(line) {
   if (line.type === 'adspend') {
-    const net = Math.max(0, Number(line.net) || 0);
+    /* المصروف الإعلاني بقى بالمبلغ اليومي × عدد الأيام — مفيش مبلغ إجمالي يدخل بالإيد */
+    const daily = Math.max(0, Number(line.daily) || 0);
+    const days = Math.max(0, Number(line.days) || 0);
+    const net = daily * days;
     return {
-      kind: 'adspend', net, days: Math.max(0, Number(line.days) || 0),
+      kind: 'adspend', net, daily, days,
       tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE,
       uplift: net * AD_UPLIFT_RATE, total: net * (1 + AD_UPLIFT_RATE)
     };
@@ -1266,9 +1316,24 @@ function loadDraft() {
     if (state.notes === OLD_DEFAULT_NOTES) state.notes = DEFAULT_NOTES;
     if (!state.discountValue && Number(state.discount) > 0) { state.discountMode = 'amount'; state.discountValue = Number(state.discount) || 0; }
     state.lines = state.lines.filter(l => isPackageLine(l) ? true : byCode(l.code)).map(l => Object.assign({ id: uid() }, l));
+    migrateAdLines(state);
     state.discount = Math.max(0, Number(state.discount) || 0);
     return true;
   } catch (e) { return false; }
+}
+
+/* عرض قديم كان بيسجل المصروف الإعلاني إجمالي: بنحوّله لمبلغ يومي × أيام عشان ما يتغيّرش رقمه */
+function migrateAdLines(st) {
+  if (!st || !Array.isArray(st.lines)) return;
+  st.lines.forEach(l => {
+    if (!l || l.type !== 'adspend') return;
+    if (l.daily != null) return;
+    const net = Math.max(0, Number(l.net) || 0);
+    const days = Math.max(0, Number(l.days) || 0);
+    if (days > 0) { l.daily = Math.round((net / days) * 100) / 100; }
+    else { l.daily = 0; l.days = 0; }
+    delete l.net;
+  });
 }
 
 function savedList() {
@@ -1581,29 +1646,46 @@ function mediaRow(line) {
 function adRow(line) {
   const c = byCode('AD-001');
   const m = lineMath(line);
-  const daily = m.days > 0 ? m.net / m.days : 0;
-  const tier = m.days > 0 ? `<div class="tier">${fmtNum(daily)} ج.م / يوم × ${m.days} يوم</div>` : '';
   return `
   <div class="line" data-line="${esc(line.id)}" style="border-color:#cfe4d9;background:#f8fbf9">
     ${shellTop(line, `<span class="chip line__code">AD-001</span><span class="chip chip--ad">مصروف إعلاني — مش أتعاب وكالة</span>`, m.total, null)}
     <div class="sub-box">
-      <div class="sub-box__head"><span>المصروف الصافي</span><span>الأيام</span></div>
+      <div class="sub-box__head"><span>المبلغ اليومي</span><span>عدد الأيام</span></div>
       <div class="sub-box__grid">
-        <input type="number" inputmode="numeric" min="0" step="1000" value="${m.net || ''}" data-net="${esc(line.id)}" placeholder="مثال: 13000" aria-label="المصروف الصافي">
-        <span class="unit-suffix">ج.م صافي</span>
+        <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
+        <span class="unit-suffix">ج.م / يوم</span>
         <input type="number" inputmode="numeric" min="0" max="366" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="30" aria-label="عدد الأيام">
         <span class="unit-suffix">يوم</span>
       </div>
+      <div class="tier" data-out="calc">${adCalcText(m)}</div>
       <div class="fee-line">
-        <span>صافي <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>ضريبة 14% <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-        <span>مصاريف إدارية 6% <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
-        <span>إجمالي المصروف الإعلاني <b>${fmtNum(m.total)} ج.م</b></span>
+        <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
+        <span>ضريبة 14% <b data-out="tax">${fmtNum(m.tax)}</b></span><span class="sep">+</span>
+        <span>مصاريف إدارية 6% <b data-out="admin">${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+        <span>إجمالي المصروف الإعلاني <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
-      ${tier}
     </div>
     <div class="line__controls">${removeBtn(line.id)}</div>
   </div>`;
+}
+
+/* سطر الحساب تحت الخانتين: المبلغ اليومي × الأيام = الصافي */
+function adCalcText(m) {
+  if (!(m.daily > 0 && m.days > 0)) return 'اكتب المبلغ اليومي وعدد الأيام، والصافي بيتحسب لوحده.';
+  return `${fmtNum(m.daily)} ج.م / يوم × ${m.days} يوم = <b>${fmtNum(m.net)} ج.م</b> صافي`;
+}
+
+/* تحديث أرقام بند المصروف الإعلاني من غير ما نعيد بناء الصف (عشان المؤشر ما يطيرش) */
+function syncAdOutputs(line) {
+  const row = document.querySelector(`[data-line="${line.id}"]`);
+  if (!row) return;
+  const m = lineMath(line);
+  const set = (key, html) => { const el = row.querySelector(`[data-out="${key}"]`); if (el) el.innerHTML = html; };
+  set('calc', adCalcText(m));
+  set('net', fmtNum(m.net));
+  set('tax', fmtNum(m.tax));
+  set('admin', fmtNum(m.admin));
+  set('total', fmtNum(m.total) + ' ج.م');
 }
 
 function removeBtn(id) {
@@ -1896,6 +1978,9 @@ function docMedia(line) {
 function docAd(line) {
   const c = byCode('AD-001');
   const m = lineMath(line);
+  const calc = (m.daily > 0 && m.days > 0)
+    ? `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`
+    : `صافي ${fmtNum(m.net)} ج.م`;
   return `
   <div class="item" style="border-bottom:0">
     <div class="item__top">
@@ -1904,7 +1989,7 @@ function docAd(line) {
         ${docChips(c.code, 'صافي + 20%')}
       </div>
       <div class="item__amount">
-        <div class="item__qty">صافي ${fmtNum(m.net)} ج.م</div>
+        <div class="item__qty">${calc}</div>
         <div class="item__total">${fmtNum(m.total)} ج.م</div>
       </div>
     </div>
@@ -2066,6 +2151,7 @@ function refreshLineUI(line) {
     const tot = row.querySelector('.line__total');
     if (tot) tot.textContent = money(m.total);
   }
+  if (line.type === 'adspend') syncAdOutputs(line);
   syncCatCtl(line.code);
   updateGroupSums();
   renderSummary();
@@ -2094,14 +2180,14 @@ function addLine(code) {
       afterLinesChange();
       toast(`${c.name} — الكمية بقت ${existing.qty}`);
     } else {
-      toast('بند المصروف الإعلاني موجود، عدّل المبلغ تحته');
-      const el = document.querySelector('[data-net]');
+      toast('بند المصروف الإعلاني موجود، عدّل المبلغ اليومي تحته');
+      const el = document.querySelector('[data-daily]');
       if (el) el.focus();
     }
     return;
   }
   if (c.type === 'media') state.lines.push({ id: uid(), type: 'media', code, name: c.name, qty: 1, budget: 0, override: null });
-  else if (c.type === 'adspend') state.lines.push({ id: uid(), type: 'adspend', code, name: c.name, net: 0, days: 0 });
+  else if (c.type === 'adspend') state.lines.push({ id: uid(), type: 'adspend', code, name: c.name, daily: 0, days: 0 });
   else state.lines.push({ id: uid(), type: 'service', code, name: c.name, qty: 1, price: c.price });
   afterLinesChange();
   toast(`اتضاف: ${c.name}`);
@@ -2357,9 +2443,9 @@ document.addEventListener('input', e => {
     if (line) { line.override = has ? Math.max(0, val) : null; refreshLineUI(line); }
     return;
   }
-  if (d.net) {
-    const line = state.lines.find(l => l.id === d.net);
-    if (line) { line.net = has ? Math.max(0, val) : 0; refreshLineUI(line); }
+  if (d.daily) {
+    const line = state.lines.find(l => l.id === d.daily);
+    if (line) { line.daily = has ? Math.max(0, val) : 0; refreshLineUI(line); }
     return;
   }
   if (d.days) {
@@ -2383,8 +2469,18 @@ document.addEventListener('change', e => {
     rerenderLine(line.id);
     return;
   }
-  if (d.price || d.budget || d.mediafee || d.net || d.days) {
-    const line = state.lines.find(l => l.id === (d.price || d.budget || d.mediafee || d.net || d.days));
+  /* المبلغ اليومي وعدد الأيام في نفس الصف: منعيدش بناء الصف عشان المؤشر ما يطيرش */
+  if (d.daily || d.days) {
+    const line = state.lines.find(l => l.id === (d.daily || d.days));
+    if (line) {
+      const m = lineMath(line);
+      t.value = d.daily ? (m.daily ? String(m.daily) : '') : (m.days ? String(m.days) : '');
+      refreshLineUI(line);
+    }
+    return;
+  }
+  if (d.price || d.budget || d.mediafee) {
+    const line = state.lines.find(l => l.id === (d.price || d.budget || d.mediafee));
     if (line) rerenderLine(line.id);
     return;
   }
@@ -2478,6 +2574,248 @@ window.addEventListener('afterprint', () => {
   if (pendingReload) { pendingReload = false; location.reload(); }
 });
 $('#btnPrint').addEventListener('click', doPrint);
+
+/* ============================================================================
+   تحميل العرض PDF
+   الورقة بتترسم بنفس تنسيق الطباعة (نفس الهوامش والخطوط)، وبتتقسم على صفحات A4
+   بنفس نقاط الفصل اللي الطباعة بتستخدمها، فالناتج هو نفس المطبوع بالحرف.
+   ============================================================================ */
+const PDF_PAGE_W = 210, PDF_PAGE_H = 297;      /* مم */
+const PDF_MARGIN_X = 11, PDF_MARGIN_Y = 9;     /* نفس هوامش @page */
+const PDF_CONTENT_W = PDF_PAGE_W - PDF_MARGIN_X * 2;   /* 188mm */
+const PDF_CONTENT_H = PDF_PAGE_H - PDF_MARGIN_Y * 2;   /* 279mm */
+const PX_PER_MM = 96 / 25.4;
+const PDF_VENDOR = ['pdf-html2canvas.min.js', 'pdf-jspdf.min.js'];
+
+let pdfVendorPromise = null;
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const old = document.querySelector('script[data-vendor="' + src + '"]');
+    if (old) {
+      if (old.dataset.loaded === '1') return resolve();
+      old.addEventListener('load', () => resolve(), { once: true });
+      old.addEventListener('error', () => reject(new Error('vendor_load')), { once: true });
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.dataset.vendor = src;
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => reject(new Error('vendor_load'));
+    document.head.appendChild(s);
+  });
+}
+function loadPdfVendor() {
+  if (pdfVendorPromise) return pdfVendorPromise;
+  pdfVendorPromise = PDF_VENDOR.reduce((p, src) => p.then(() => loadScriptOnce(src)), Promise.resolve())
+    .then(() => {
+      if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw new Error('vendor_missing');
+    })
+    .catch(err => { pdfVendorPromise = null; throw err; });
+  return pdfVendorPromise;
+}
+
+/* كانفس المتصفح بيرسم كل كلمة لوحدها، فالأقواس الإنجليزية جوه جملة عربية بتتقلب.
+   عشان كده بنلف أي مقطع لاتيني في span بـ dir=ltr قبل التصوير — الشكل نفسه اللي في الطباعة. */
+const PDF_AR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const PDF_LAT_RE = /[A-Za-z]/;
+
+function wrapLtrRuns(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const text = node.nodeValue || '';
+    if (!text || !PDF_LAT_RE.test(text)) return;
+    const parts = [];
+    let cur = '', curAr = PDF_AR_RE.test(text.charAt(0));
+    for (const ch of text) {
+      const isAr = PDF_AR_RE.test(ch);
+      if (isAr !== curAr && cur) { parts.push([cur, curAr]); cur = ''; }
+      curAr = isAr;
+      cur += ch;
+    }
+    if (cur) parts.push([cur, curAr]);
+    if (!parts.some(p => !p[1] && PDF_LAT_RE.test(p[0]))) return;
+    const frag = document.createDocumentFragment();
+    parts.forEach(([chunk, isAr]) => {
+      if (!isAr && PDF_LAT_RE.test(chunk)) {
+        /* المسافات على حدود المقطع تفضل بره الـ span عشان ما تتاكلش */
+        const lead = (chunk.match(/^\s+/) || [''])[0];
+        const trail = (chunk.match(/\s+$/) || [''])[0];
+        const body = chunk.slice(lead.length, chunk.length - trail.length);
+        if (lead) frag.appendChild(document.createTextNode(lead));
+        if (body) {
+          const span = document.createElement('span');
+          span.setAttribute('dir', 'ltr');
+          span.textContent = body;
+          frag.appendChild(span);
+        }
+        if (trail) frag.appendChild(document.createTextNode(trail));
+      } else {
+        frag.appendChild(document.createTextNode(chunk));
+      }
+    });
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+/* letter-spacing بيخلّي الكانفس يرسم الحروف حرف حرف، فالحروف العربية بتتفصل عن بعضها.
+   بنلغي المسافات البينية على أي عنصر فيه عربي — الطباعة مش بتتأثر. */
+function normalizeArabicSpacing(root) {
+  Array.prototype.forEach.call(root.querySelectorAll('*'), el => {
+    const ls = window.getComputedStyle(el).letterSpacing;
+    if (!ls || ls === 'normal' || ls === '0px') return;
+    if (!PDF_AR_RE.test(el.textContent || '')) return;
+    el.style.letterSpacing = 'normal';
+  });
+}
+
+/* الورقة المخفية اللي بنصورها: نفس الورقة المطبوعة بعرض 188mm */
+function buildPdfRoot() {
+  const old = document.getElementById('pdfRoot');
+  if (old) old.remove();
+  const root = document.createElement('div');
+  root.id = 'pdfRoot';
+  root.className = 'pdfdoc';
+  const sheet = document.createElement('article');
+  sheet.className = 'sheet pdfsheet';
+  sheet.setAttribute('dir', 'rtl');
+  sheet.innerHTML = sheetHTML();
+  root.appendChild(sheet);
+  document.body.appendChild(root);
+  wrapLtrRuns(sheet);
+  normalizeArabicSpacing(sheet);
+  return root;
+}
+
+/* نقاط الفصل: زي break-inside اللي في CSS بالظبط، عشان الصفحات تطلع زي الطباعة */
+function pdfBreakPlan(sheet) {
+  const baseTop = sheet.getBoundingClientRect().top;
+  const totalH = Math.ceil(sheet.getBoundingClientRect().height);
+  const KEEP = '.item:not(.pkg-block), .doc-totals, .doc-notes, .doc-foot, .ad-sec, .div-head, ' +
+    '.div-sub, .doc-sub, .doc-client, .doc-head, .pkg-block .item__top, .pkg-sum, .pkg-note--doc, ' +
+    '.pkg-tbl--doc tr, .pkg-tbl--doc thead';
+  const cands = [0, totalH];
+  const tops = [];
+  const keep = [];
+  const walk = el => {
+    const disp = window.getComputedStyle(el).display;
+    if (disp === 'inline' || disp === 'inline-block' || disp === 'contents') return;
+    const r = el.getBoundingClientRect();
+    const t = r.top - baseTop, b = r.bottom - baseTop;
+    cands.push(t, b);
+    tops.push(t);
+    if (el.matches(KEEP)) { keep.push([t, b]); return; }
+    Array.prototype.forEach.call(el.children, walk);
+  };
+  Array.prototype.forEach.call(sheet.children, walk);
+  const insideKeep = y => keep.some(k => y > k[0] + 0.8 && y < k[1] - 0.8);
+  const pts = Array.from(new Set(cands.map(y => Math.round(y * 10) / 10)))
+    .filter(y => y > 1 && y < totalH - 1 && !insideKeep(y))
+    .sort((a, b) => a - b);
+  const pageH = PDF_CONTENT_H * PX_PER_MM;
+  const plan = [];
+  let start = 0;
+  while (start < totalH - 1) {
+    if (start + pageH >= totalH - 1) { plan.push([start, totalH]); break; }
+    let end = null;
+    for (const y of pts) { if (y > start + 2 && y <= start + pageH) end = y; }
+    if (end == null) end = start + pageH;
+    plan.push([start, end]);
+    start = end;
+  }
+  /* الطباعة بترمي الهوامش عند قطع الصفحة: نبدأ الصفحة الجديدة من أول عنصر بعد القطع
+     بدل ما نسيب فراغ الهامش فوقها */
+  tops.sort((a, b) => a - b);
+  for (let i = 1; i < plan.length; i++) {
+    const s = plan[i][0];
+    const t = tops.find(y => y >= s - 0.5);
+    if (t != null && t - s < 40 * PX_PER_MM) { plan[i - 1][1] = t; plan[i][0] = t; }
+  }
+  return plan;
+}
+
+function pdfFileName() {
+  const base = [state.no || 'عرض سعر', state.client || state.company || ''].filter(Boolean).join(' - ');
+  return (base.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || 'quote') + '.pdf';
+}
+
+let pdfBusy = false;
+
+/* بيرجّع jsPDF doc جاهز — عشان نقدر نجرّبه ونتأكد منه قبل ما ننزّله */
+async function makeQuotePdf() {
+  if (!state.lines.length) throw new Error('empty');
+  await loadPdfVendor();
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { /* مش مشكلة */ } }
+  const root = buildPdfRoot();
+  try {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const sheet = root.querySelector('.pdfsheet');
+    const rect = sheet.getBoundingClientRect();
+    const width = Math.ceil(rect.width);
+    const totalH = Math.ceil(rect.height);
+    if (!width || !totalH) throw new Error('layout');
+    let scale = 2.5;
+    while (width * totalH * scale * scale > 12000000 && scale > 1.4) scale -= 0.25;
+    const canvas = await window.html2canvas(sheet, {
+      scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
+      width, height: totalH, windowWidth: width, windowHeight: totalH, scrollX: 0, scrollY: 0
+    });
+    const plan = pdfBreakPlan(sheet);
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    plan.forEach((pair, i) => {
+      const y0 = pair[0], y1 = pair[1];
+      const srcY = Math.round(y0 * scale);
+      const srcH = Math.max(1, Math.round((y1 - y0) * scale));
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = srcH;
+      const ctx = slice.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+      const img = slice.toDataURL('image/jpeg', 0.92);
+      if (i) pdf.addPage();
+      pdf.addImage(img, 'JPEG', PDF_MARGIN_X, PDF_MARGIN_Y, PDF_CONTENT_W, (y1 - y0) / PX_PER_MM, undefined, 'FAST');
+    });
+    pdf.__pages = plan.length;
+    return pdf;
+  } finally {
+    root.remove();
+  }
+}
+
+async function downloadPdf() {
+  if (pdfBusy) return;
+  if (!state.lines.length) { toast('ضيف بند واحد على الأقل قبل التحميل'); return; }
+  pdfBusy = true;
+  const btn = document.getElementById('btnPdf');
+  const btn2 = document.getElementById('btnPdf2');
+  [btn, btn2].forEach(b => { if (b) { b.disabled = true; b.dataset.label = b.innerHTML; } });
+  if (btn2) btn2.textContent = 'بيتجهز…';
+  toast('بيتجهز الـ PDF…');
+  try {
+    const name = state.no || state.client || 'عرض سعر';
+    document.title = name;
+    const pdf = await makeQuotePdf();
+    pdf.save(pdfFileName());
+    toast('الـ PDF اتنزّل على جهازك');
+  } catch (err) {
+    toast('مقدرتش أجهّز الـ PDF — جرّب تاني');
+  } finally {
+    document.title = BASE_TITLE;
+    pdfBusy = false;
+    [btn, btn2].forEach(b => { if (b && b.dataset.label) { b.innerHTML = b.dataset.label; delete b.dataset.label; } });
+    [btn, btn2].forEach(b => { if (b) b.disabled = false; });
+  }
+}
+
+$('#btnPdf').addEventListener('click', downloadPdf);
+$('#btnPdf2').addEventListener('click', downloadPdf);
+$('#btnPrint2').addEventListener('click', doPrint);
+$('#btnNewFromPreview').addEventListener('click', startNewQuote);
 /* ============================================================================
    خطوة «طلّع العرض»: بيانات العميل بعد ما الرقم يخلص
    ============================================================================ */
@@ -2723,6 +3061,7 @@ function openSaved(no) {
   if (!state.discountValue && Number(state.discount) > 0) { state.discountMode = 'amount'; state.discountValue = Number(state.discount) || 0; }
   state.no = s.no;
   state.lines = (state.lines || []).filter(l => isPackageLine(l) ? true : byCode(l.code)).map(l => Object.assign({ id: uid() }, l));
+  migrateAdLines(state);
   state.discount = Math.max(0, Number(state.discount) || 0);
   document.body.classList.remove('doc-hidden');
   renderAll();
