@@ -887,7 +887,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v16</span>
+    <span class="drawer__ver" id="buildVer">v17</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -998,7 +998,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v16</span>
+      <span class="gate__ver">v17</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1008,7 +1008,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v16</div>
+    <div class="gate__foot">مجال — عرض سعر · v17</div>
   </form>
 </div>
 
@@ -1139,6 +1139,8 @@ function sortedLines(list) {
 /* قواعد بند الإدارة: ميتا أو منصة واحدة — واحدة بس، وإضافة ميتا تحتاج منصة واحدة */
 const MGMT_META = 'SM-001', MGMT_ONE = 'SM-005', MGMT_ADD = 'SM-002', MGMT_ADD_META = 'SM-006';
 const MGMT_OWN_OTHER = 'SM-007', MGMT_OWN_META = 'SM-008';
+/* إدارة الإعلانات: حملة 10 أيام (MB-001) أو إدارة شهرية (SM-010) — واحدة بس */
+const ADS_CAMPAIGN = 'MB-001', ADS_MONTHLY = 'SM-010';
 
 function lineByCode(code) { return state.lines.find(l => l.code === code && !isPackageLine(l)); }
 
@@ -1147,6 +1149,11 @@ function addBlockedReason(code) {
   const hasOne = !!lineByCode(MGMT_ONE);
   if (code === MGMT_META && hasOne) return 'مش مع بعض — واحدة بس';
   if (code === MGMT_ONE && hasMeta) return 'مش مع بعض — واحدة بس';
+  if (code === ADS_CAMPAIGN) {
+    if (lineByCode(ADS_MONTHLY)) return 'مش مع الإدارة الشهرية';
+    if (packageHasCode(ADS_MONTHLY)) return 'الباقة فيها الإدارة الشهرية';
+  }
+  if (code === ADS_MONTHLY && lineByCode(ADS_CAMPAIGN)) return 'مش مع حملة الـ10 أيام';
   if (code === MGMT_ADD_META || code === MGMT_OWN_META) {
     if (hasMeta) return 'ميتا متدارة بالفعل';
     if (!hasOne) return 'محتاج إدارة منصة واحدة الأول';
@@ -2201,7 +2208,17 @@ function addLine(code) {
   toast(`اتضاف: ${c.name}`);
 }
 
+/* هل البند موجود جوه الباقة اللي في العرض؟ */
+function packageHasCode(code) {
+  if (!state.lines.some(isPackageLine)) return false;
+  return (PACKAGE.items || []).some(i => i.code === code);
+}
+
 function addPackage() {
+  if (lineByCode(ADS_CAMPAIGN)) {
+    toast('الباقة فيها إدارة إعلانات شهرية — شيل بند حملة الـ10 أيام الأول');
+    return;
+  }
   const existing = state.lines.find(isPackageLine);
   if (existing) {
     existing.qty = Math.min(99, (Number(existing.qty) || 1) + 1);
