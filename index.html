@@ -887,7 +887,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v19</span>
+    <span class="drawer__ver" id="buildVer">v20</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -998,7 +998,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v19</span>
+      <span class="gate__ver">v20</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1008,7 +1008,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v19</div>
+    <div class="gate__foot">مجال — عرض سعر · v20</div>
   </form>
 </div>
 
@@ -1207,10 +1207,10 @@ let lastRemoved = null, undoTimer = null, confirmResolve = null;
 /* ============================================================================
    الحسابات
    ============================================================================ */
-function mediaFee(budget, campaigns) {
+function mediaFee(budget, campaigns, code) {
   const b = Math.max(0, Number(budget) || 0);
   const q = Math.max(1, Number(campaigns) || 1);
-  const cat = byCode('MB-001');
+  const cat = byCode(code || 'MB-001');
   const perCampaign = cat ? cat.price : 3500;
   if (b > MB_THRESHOLD) return { base: b * MB_FEE_RATE, rule: 'pct', perCampaign, budget: b };
   return { base: perCampaign * q, rule: 'per', perCampaign, budget: b };
@@ -1230,7 +1230,7 @@ function lineMath(line) {
   }
   if (line.type === 'media') {
     const qty = Math.max(1, Number(line.qty) || 1);
-    const f = mediaFee(line.budget, qty);
+    const f = mediaFee(line.budget, qty, line.code);
     const total = line.override != null && line.override !== '' ? Math.max(0, Number(line.override) || 0) : f.base;
     return {
       kind: 'media', qty, budget: f.budget, base: f.base, rule: f.rule,
@@ -1629,7 +1629,7 @@ function packageRow(line) {
 }
 
 function mediaRow(line) {
-  const c = byCode('MB-001');
+  const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
   const adLine = state.lines.find(l => l.type === 'adspend' && (Number(l.net) || 0) > 0);
   const ruleTxt = m.rule === 'pct' ? '20% من الميزانية' : `${fmtNum(m.perCampaign)} ج.م للحملة`;
@@ -1978,7 +1978,7 @@ function docService(line) {
 }
 
 function docMedia(line) {
-  const c = byCode('MB-001');
+  const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
   const rule = m.rule === 'pct'
     ? `الأتعاب 20% من إجمالي الميزانية (${fmtNum(m.budget)} ج.م)`
