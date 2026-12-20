@@ -469,6 +469,10 @@ body.show-preview .preview{display:block}
 .sub-box{border:1px dashed var(--line-2);border-radius:10px;padding:9px 11px;background:#fff;margin-top:10px}
 .sub-box__head{font-family:var(--f-disp);font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}
 .sub-box__grid{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plat-row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.plat-input{flex:1 1 140px;min-width:120px;padding:8px 10px;border:1px solid var(--line-2);border-radius:9px;background:#fff;font:inherit;font-size:13px;color:var(--ink);text-align:right}
+.plat-input::placeholder{color:var(--muted);font-size:12px}
+.plat-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,150,42,.12)}
 .sub-box input{width:120px;padding:7px 9px;font-size:14px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .sub-box .unit-suffix{font-size:11.5px}
 .fee-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:8px}
@@ -998,7 +1002,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v20</span>
+      <span class="gate__ver">v22</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1145,6 +1149,9 @@ const ADS_CAMPAIGN = 'MB-001', ADS_MONTHLY = 'SM-010';
 const ADS_CAMPAIGN_X = 'MB-002', ADS_MONTHLY_X = 'SM-011', EXTRA_PLATFORM = 'SM-002';
 const EXTRA_ONLY = [ADS_CAMPAIGN_X, ADS_MONTHLY_X];
 const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
+/* بنود المنصة الإضافية: كل بند بياخد اسم منصة، وكل منصة بتبقى بند لوحده */
+const PLATFORM_CODES = [MGMT_ADD, ADS_CAMPAIGN_X, ADS_MONTHLY_X];
+const isPlatformLine = code => PLATFORM_CODES.indexOf(code) >= 0;
 const extraPlatformReady = () => !!lineByCode(EXTRA_PLATFORM);
 /* البنود اللي بتظهر في الكتالوج دلوقتي */
 const visibleCatalogue = () => CATALOGUE.filter(c => !isExtraOnly(c.code) || extraPlatformReady());
@@ -1406,6 +1413,9 @@ function catCtl(c) {
       ? `<button class="btn-add" type="button" data-addpkg="1">+ ضيف الباقة</button>`
       : `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ إضافة</button>`;
   }
+  if (!isPkg && isPlatformLine(c.code)) {
+    return `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ إضافة</button>`;
+  }
   if (!isPkg && (c.type === 'adspend' || c.single)) {
     return `<button class="btn-add is-added" type="button" data-add="${esc(c.code)}">مضاف</button>`;
   }
@@ -1563,21 +1573,44 @@ function shellTop(line, chips, total, qty) {
     </div>`;
 }
 
+function platformName(line) {
+  return String((line && line.platform) || '').trim();
+}
+
+/* اسم البند في الشاشة وفي العرض: بياخد اسم المنصة بدل «منصة إضافية» */
+function lineDisplayName(line) {
+  const c = byCode(line.code);
+  const base = c ? c.name : line.name;
+  const p = platformName(line);
+  if (!isPlatformLine(line.code) || !p) return base;
+  return base.replace(' على منصة إضافية', '') + ' — ' + p;
+}
+
+function platformField(line, inSub) {
+  return `
+    <div class="plat-row${inSub ? ' plat-row--sub' : ''}">
+      <span class="ctrl-label">المنصة</span>
+      <input class="plat-input" type="text" list="platformList" value="${esc(platformName(line))}" data-platform="${esc(line.id)}" placeholder="اكتب اسم المنصة — مثل تيك توك" aria-label="اسم المنصة" autocomplete="off">
+    </div>`;
+}
+
 function serviceRow(line) {
   const c = byCode(line.code);
   if (!c) return '';
   const m = lineMath(line);
   const override = Math.abs(m.unit - c.price) > 0.004;
-  return `
-  <div class="line" data-line="${esc(line.id)}">
-    ${shellTop(line, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, m.qty)}
-    <div class="line__controls">
-      <span class="ctrl-label">الكمية</span>
+  const plat = isPlatformLine(line.code);
+  const qtyCtl = plat ? '' : `<span class="ctrl-label">الكمية</span>
       <div class="stepper">
         <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
         <input type="number" inputmode="numeric" min="1" max="999" value="${m.qty}" data-qty="${esc(line.id)}" aria-label="الكمية">
         <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
-      </div>
+      </div>`;
+  return `
+  <div class="line" data-line="${esc(line.id)}">
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, plat ? 0 : m.qty)}
+    <div class="line__controls">
+      ${qtyCtl}
       <span class="line__unit">${esc(c.unit)}</span>
       <span class="ctrl-label" style="margin-inline-start:6px">سعر الوحدة</span>
       <span class="price-box">
@@ -1586,6 +1619,7 @@ function serviceRow(line) {
       </span>
       ${override ? `<span class="override-note">الأصلي <s>${fmtNum(c.price)}</s> <button class="link-btn" type="button" data-reset="${esc(line.id)}">رجّع السعر</button></span>` : ''}
     </div>
+    ${plat ? platformField(line) : ''}
   </div>`;
 }
 
@@ -1631,21 +1665,22 @@ function packageRow(line) {
 function mediaRow(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
+  const plat = isPlatformLine(line.code);
   const adLine = state.lines.find(l => l.type === 'adspend' && (Number(l.net) || 0) > 0);
   const ruleTxt = m.rule === 'pct' ? '20% من الميزانية' : `${fmtNum(m.perCampaign)} ج.م للحملة`;
   const pkgWarn = (m.rule === 'pct' && state.lines.some(isPackageLine))
     ? `<div class="warn">الباقة فيها أتعاب حملتين على 3,500 — راجعها.</div>` : '';
   return `
   <div class="line" data-line="${esc(line.id)}">
-    ${shellTop(line, `<span class="chip line__code">MB-001</span><span class="chip">${esc(c.unit)}</span><span class="chip chip--ad">قاعدة ميزانية</span>${m.overridden ? '<span class="chip chip--special">أتعاب معدّلة</span>' : ''}`, m.total, m.qty)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span><span class="chip chip--ad">قاعدة ميزانية</span>${m.overridden ? '<span class="chip chip--special">أتعاب معدّلة</span>' : ''}`, m.total, plat ? 0 : m.qty)}
     <div class="sub-box">
-      <div class="sub-box__head"><span>عدد الحملات</span><span>الميزانية الإعلانية</span></div>
+      <div class="sub-box__head"><span>${plat ? 'المنصة' : 'عدد الحملات'}</span><span>الميزانية الإعلانية</span></div>
       <div class="sub-box__grid">
-        <div class="stepper">
+        ${plat ? `<input class="plat-input" type="text" list="platformList" value="${esc(platformName(line))}" data-platform="${esc(line.id)}" placeholder="اسم المنصة — مثل تيك توك" aria-label="اسم المنصة" autocomplete="off">` : `<div class="stepper">
           <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
           <input type="number" inputmode="numeric" min="1" max="99" value="${m.qty}" data-qty="${esc(line.id)}" aria-label="عدد الحملات">
           <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
-        </div>
+        </div>`}
         <span class="unit-suffix">للحملة (حتى 10 أيام)</span>
         <input type="number" inputmode="numeric" min="0" step="1000" value="${m.budget || ''}" data-budget="${esc(line.id)}" placeholder="مثال: 13000" aria-label="الميزانية الإعلانية">
         <span class="unit-suffix">ج.م</span>
@@ -1965,7 +2000,7 @@ function docService(line) {
   <div class="item">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(c.name)}</div>
+        <div class="item__name">${esc(lineDisplayName(line))}</div>
         ${docChips(c.code, c.unit, override ? '<span class="item__chip item__chip--special">سعر خاص</span>' : '')}
       </div>
       <div class="item__amount">
@@ -1987,7 +2022,7 @@ function docMedia(line) {
   <div class="item">
     <div class="item__top">
       <div class="item__title">
-        <div class="item__name">${esc(c.name)}</div>
+        <div class="item__name">${esc(lineDisplayName(line))}</div>
         ${docChips(c.code, c.unit, m.overridden ? '<span class="item__chip item__chip--special">سعر خاص</span>' : '')}
       </div>
       <div class="item__amount">
@@ -2168,6 +2203,19 @@ function rerenderLine(id, focusKey) {
   saveDraft();
 }
 
+function syncMediaRow(row, m) {
+  /* الأتعاب والقاعدة بيتحدثوا مع الميزانية وهي بتتكتب، من غير ما الصف يتم بناؤه */
+  const fee = row.querySelector('.fee-line');
+  if (fee) {
+    const b = fee.querySelector('b');
+    if (b) b.textContent = fmtNum(m.total) + ' ج.م';
+    const rule = fee.querySelector('.rule');
+    if (rule) rule.textContent = m.rule === 'pct' ? '20% من الميزانية' : `${fmtNum(m.perCampaign)} ج.م للحملة`;
+  }
+  const feeIn = row.querySelector('[data-mediafee]');
+  if (feeIn && document.activeElement !== feeIn) feeIn.value = String(m.total);
+}
+
 function refreshLineUI(line) {
   const row = document.querySelector(`[data-line="${line.id}"]`);
   if (row) {
@@ -2176,6 +2224,7 @@ function refreshLineUI(line) {
     if (badge && line.qty) badge.textContent = '×' + Math.max(1, Number(line.qty) || 1);
     const tot = row.querySelector('.line__total');
     if (tot) tot.textContent = money(m.total);
+    if (line.type === 'media') syncMediaRow(row, m);
   }
   if (line.type === 'adspend') syncAdOutputs(line);
   syncCatCtl(line.code);
@@ -2199,6 +2248,17 @@ function addLine(code) {
   if (!c) return;
   const blocked = addBlockedReason(code);
   if (blocked && !lineByCode(code)) { toast(blocked); renderCatalogue(); return; }
+  if (isPlatformLine(code)) {
+    /* كل منصة بتبقى بند لوحده باسمها، مش كمية على بند واحد */
+    const id = uid();
+    if (c.type === 'media') state.lines.push({ id, type: 'media', code, name: c.name, qty: 1, budget: 0, override: null, platform: '' });
+    else state.lines.push({ id, type: 'service', code, name: c.name, qty: 1, price: c.price, platform: '' });
+    afterLinesChange();
+    toast(`اتضاف: ${c.name} — اكتب اسم المنصة`);
+    const el = document.querySelector(`[data-platform="${id}"]`);
+    if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
+    return;
+  }
   const existing = state.lines.find(l => l.code === code && !isPackageLine(l));
   if (existing) {
     if (c.type === 'service' || c.type === 'media') {
@@ -2247,6 +2307,7 @@ function addPackage() {
    ============================================================================ */
 function maxQty(line) {
   const c = line && byCode(line.code);
+  if (line && isPlatformLine(line.code)) return 1;
   return c && c.single ? 1 : 999;
 }
 
@@ -2272,6 +2333,7 @@ function bumpCat(code, delta) {
   }
   const c = byCode(code);
   if (!c) return;
+  if (isPlatformLine(code)) { if (delta > 0) addLine(code); return; }
   const line = state.lines.find(l => l.code === code && !isPackageLine(l));
   if (!line) { if (delta > 0) addLine(code); return; }
   if (c.type === 'adspend' || c.single) { if (!line && delta > 0) addLine(code); return; }
@@ -2468,6 +2530,20 @@ document.addEventListener('input', e => {
   if (d.price) {
     const line = state.lines.find(l => l.id === d.price);
     if (line && has) { line.price = Math.max(0, val); refreshLineUI(line); }
+    return;
+  }
+  if (d.platform) {
+    const line = state.lines.find(l => l.id === d.platform);
+    if (line) {
+      line.platform = t.value;
+      const row = document.querySelector(`[data-line="${line.id}"]`);
+      const nm = row ? row.querySelector('.line__nm') : null;
+      if (nm) nm.textContent = lineDisplayName(line);
+      updateGroupSums();
+      renderSummary();
+      scheduleSheet();
+      saveDraft();
+    }
     return;
   }
   if (d.budget) {
@@ -4109,5 +4185,14 @@ document.addEventListener('keydown', e => {
 });
 
 </script>
+<datalist id="platformList">
+  <option value="ميتا"></option>
+  <option value="تيك توك"></option>
+  <option value="سناب شات"></option>
+  <option value="إكس"></option>
+  <option value="جوجل"></option>
+  <option value="ثندر"></option>
+  <option value="إنستجرام"></option>
+</datalist>
 </body>
 </html>
