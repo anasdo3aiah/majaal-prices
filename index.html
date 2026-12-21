@@ -802,7 +802,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v50</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v49</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -978,7 +978,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v50</span>
+    <span class="drawer__ver" id="buildVer">v49</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1089,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v50</span>
+      <span class="gate__ver">v49</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1099,7 +1099,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v50</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v49</span></div>
   </form>
 </div>
 
@@ -1123,7 +1123,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v50';
+const BUILD_ID = 'v49';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -4071,8 +4071,6 @@ async function bootSession() {
   }
   ROLE = prof[0].role === 'admin' ? 'admin' : 'sales';
   ME = prof[0].display_name || prof[0].username;
-  /* شيل علامة ?in=1 بعد ما الدخول ينجح، عشان ما تبقاش سبب رسالة غلط بعدين */
-  try { if (/[?&]in=1/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {}
   /* الدور بقى معروف: نظهر زراير الأدمن فورًا، مش بعد طلب تاني */
   applyRoleUI();
   const st = await loadStateWithRetry();
@@ -4128,7 +4126,7 @@ function doLogout() {
     Object.keys(sessionStorage).forEach(k => { if (k.indexOf('majaal-prices:sess') === 0) sessionStorage.removeItem(k); });
   } catch (e) { /* التخزين مش متاح */ }
   let done = false;
-  const finish = () => { if (done) return; done = true; location.replace(location.pathname); };
+  const finish = () => { if (done) return; done = true; location.reload(); };
   if (t) {
     /* إلغاء الجلسة على السيرفر كمان، وبعدها ريفريش على أي حال */
     fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t } }).then(finish).catch(finish);
