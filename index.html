@@ -342,8 +342,8 @@ body.show-preview .preview{display:block}
 .doc-meta{text-align:start;min-width:52mm}
 .doc-meta__title{font-family:var(--f-disp);font-weight:800;font-size:17pt;color:var(--navy);line-height:1.2}
 .doc-meta__latin{font-family:var(--f-disp);font-size:10.5pt;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:2.4mm}
-.doc-brand__title{font-family:var(--f-disp);font-weight:800;font-size:13pt;color:var(--navy);line-height:1.15;margin-top:1.6mm}
-.doc-meta__rows{display:grid;grid-template-columns:auto auto;gap:.6mm 3mm;font-size:9pt;justify-content:start;line-height:1.35}
+.doc-brand__title{font-family:var(--f-disp);font-weight:800;font-size:17pt;color:var(--navy);line-height:1.2;margin-top:2mm}
+.doc-meta__rows{display:grid;grid-template-columns:auto auto;gap:1.1mm 3.4mm;font-size:11pt;justify-content:start}
 .doc-meta__rows dt{color:var(--muted)}
 .doc-meta__rows dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 
@@ -792,7 +792,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v37</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v38</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -967,7 +967,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v37</span>
+    <span class="drawer__ver" id="buildVer">v38</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1078,7 +1078,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v37</span>
+      <span class="gate__ver">v38</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1088,7 +1088,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v37</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v38</span></div>
   </form>
 </div>
 
@@ -1112,7 +1112,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v37';
+const BUILD_ID = 'v38';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
