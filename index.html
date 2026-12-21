@@ -793,7 +793,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v41</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v42</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -968,7 +968,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v41</span>
+    <span class="drawer__ver" id="buildVer">v42</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1079,7 +1079,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v41</span>
+      <span class="gate__ver">v42</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1089,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v41</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v42</span></div>
   </form>
 </div>
 
@@ -1113,7 +1113,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v41';
+const BUILD_ID = 'v42';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1347,17 +1347,19 @@ function syncAdDays() {
 }
 
 /* المدة اللي بتحكم على أتعاب الحملة — من بند المصروف الإعلاني */
+const MAX_CAMPAIGN_DAYS = 30;   /* مفيش فوق الشهر — الحد الأقصى ٣٠ يوم */
 function adDays() {
   const l = state.lines.find(x => x.type === 'adspend');
   const d = l ? Number(l.days) || 0 : 0;
-  return d > 0 ? d : campaignDays();
+  const v = d > 0 ? d : campaignDays();
+  return Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, v));
 }
 
 function lineMath(line) {
   if (line.type === 'adspend') {
     /* المصروف الإعلاني بقى بالمبلغ اليومي × عدد الأيام — مفيش مبلغ إجمالي يدخل بالإيد */
     const daily = Math.max(0, Number(line.daily) || 0);
-    const days = Math.max(0, Number(line.days) || 0);
+    const days = Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Number(line.days) || 0));
     const net = daily * days;
     return {
       kind: 'adspend', net, daily, days,
@@ -1377,10 +1379,10 @@ function lineMath(line) {
     const monthCode = line.code === 'MB-002' ? 'SM-011' : 'SM-010';
     const monthCat = byCode(monthCode);
     const monthPrice = Math.max(0, Number(monthCat ? monthCat.price : 8000) || 8000);
-    const total = rate ? (days >= 30 ? monthPrice : rate * days) : base;
+    const total = rate ? (days >= MAX_CAMPAIGN_DAYS ? monthPrice : rate * days) : base;
     return {
       kind: 'media', qty: 1, base, baseDays, days, rate,
-      extraDays: Math.max(0, days - baseDays), extra: Math.max(0, total - base), monthly: days >= 30, monthPrice,
+      extraDays: Math.max(0, days - baseDays), extra: Math.max(0, total - base), monthly: days >= MAX_CAMPAIGN_DAYS, monthPrice,
       perCampaign: base, budget: 0, rule: 'campaign',
       total, overridden: false
     };
@@ -1913,7 +1915,7 @@ function adRow(line) {
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
         <span class="unit-suffix">ج.م / يوم</span>
-        <input type="number" inputmode="numeric" min="1" max="366" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام الحملة">
+        <input type="number" inputmode="numeric" min="1" max="30" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام الحملة (٣٠ يوم كحد أقصى)">
         <span class="unit-suffix">يوم</span>
       </div>
       <div class="tier" style="font-size:11.5px">${(() => {
@@ -2865,7 +2867,11 @@ document.addEventListener('input', e => {
   }
   if (d.days) {
     const line = state.lines.find(l => l.id === d.days);
-    if (line) { line.days = has ? Math.min(366, Math.floor(val)) : 0; line.daysManual = true; refreshLineUI(line); }
+    if (line) {
+      const v = has ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Math.floor(val))) : 0;
+      if (has && val > MAX_CAMPAIGN_DAYS) { t.value = String(MAX_CAMPAIGN_DAYS); toast('أقصى مدة ٣٠ يوم — مفيش فوق الشهر'); }
+      line.days = v; line.daysManual = true; refreshLineUI(line);
+    }
     return;
   }
 });
