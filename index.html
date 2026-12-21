@@ -793,7 +793,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v44</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v45</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -968,7 +968,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v44</span>
+    <span class="drawer__ver" id="buildVer">v45</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1079,7 +1079,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v44</span>
+      <span class="gate__ver">v45</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1089,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v44</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v45</span></div>
   </form>
 </div>
 
@@ -1113,7 +1113,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v44';
+const BUILD_ID = 'v45';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -4077,11 +4077,31 @@ async function saveSettingsToServer(patch) {
 }
 
 /* أزرار الحساب جوه لوحة العروض: مستمع مباشر عشان مفيش حاجة تبلع الضغطة */
+/* خروج حقيقي: يمسح الجلسة المحفوظة ويرجّع شاشة الدخول.
+   قبل كده الزرار كان بيودّي على /logout، وده مسار مش موجود على جيت هاب: بيدّي 404
+   ومبيمسحش الجلسة، فالواحد كان بيرجع داخل تاني لوحده. */
+function doLogout() {
+  const t = SB_SESSION && SB_SESSION.access_token;
+  sbSaveSession(null);
+  try {
+    Object.keys(sessionStorage).forEach(k => { if (k.indexOf('majaal-prices:sess') === 0) sessionStorage.removeItem(k); });
+  } catch (e) { /* التخزين مش متاح */ }
+  let done = false;
+  const finish = () => { if (done) return; done = true; location.reload(); };
+  if (t) {
+    /* إلغاء الجلسة على السيرفر كمان، وبعدها ريفريش على أي حال */
+    fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t } }).then(finish).catch(finish);
+    setTimeout(finish, 1200);
+  } else {
+    finish();
+  }
+}
+
 (function bindAccountButtons() {
   const ba = document.getElementById('btnAdmin');
   if (ba) ba.addEventListener('click', e => { e.stopPropagation(); admOpen(); });
   const bl = document.getElementById('btnLogout');
-  if (bl) bl.addEventListener('click', e => { e.stopPropagation(); location.href = '/logout'; });
+  if (bl) bl.addEventListener('click', e => { e.stopPropagation(); doLogout(); });
 })();
 
 /* ============================================================================
