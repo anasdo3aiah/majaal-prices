@@ -342,7 +342,8 @@ body.show-preview .preview{display:block}
 .doc-meta{text-align:start;min-width:52mm}
 .doc-meta__title{font-family:var(--f-disp);font-weight:800;font-size:17pt;color:var(--navy);line-height:1.2}
 .doc-meta__latin{font-family:var(--f-disp);font-size:10.5pt;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin-bottom:2.4mm}
-.doc-meta__rows{display:grid;grid-template-columns:auto auto;gap:1.1mm 3.4mm;font-size:11pt;justify-content:start}
+.doc-brand__title{font-family:var(--f-disp);font-weight:800;font-size:13pt;color:var(--navy);line-height:1.15;margin-top:1.6mm}
+.doc-meta__rows{display:grid;grid-template-columns:auto auto;gap:.6mm 3mm;font-size:9pt;justify-content:start;line-height:1.35}
 .doc-meta__rows dt{color:var(--muted)}
 .doc-meta__rows dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 
@@ -791,7 +792,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v36</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v37</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -966,7 +967,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v36</span>
+    <span class="drawer__ver" id="buildVer">v37</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1077,7 +1078,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v36</span>
+      <span class="gate__ver">v37</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1087,7 +1088,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · v20</div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v37</span></div>
   </form>
 </div>
 
@@ -1111,7 +1112,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v36';
+const BUILD_ID = 'v37';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1811,8 +1812,8 @@ function serviceRow(line) {
   const qtyCtl = plat ? '' : `<span class="ctrl-label">الكمية</span>
       <div class="stepper">
         <button type="button" data-dec="${esc(line.id)}" aria-label="تقليل">−</button>
-        <input type="number" inputmode="numeric" min="1" max="999" value="${m.qty}" data-qty="${esc(line.id)}" aria-label="الكمية">
-        <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة">+</button>
+        <input type="number" inputmode="numeric" min="1" max="${maxQty(line)}" value="${m.qty}" data-qty="${esc(line.id)}" aria-label="الكمية">
+        <button type="button" data-inc="${esc(line.id)}" aria-label="زيادة"${m.qty >= maxQty(line) ? ' disabled' : ''}>+</button>
       </div>`;
   return `
   <div class="line" data-line="${esc(line.id)}">
@@ -2063,10 +2064,9 @@ function sheetHTML() {
           ${BRAND.logo ? `<div class="doc-brand__square has-logo"><img class="brand__img" src="${esc(BRAND.logo)}" alt="Majaal Agency"></div>` : `<div class="doc-brand__square">م</div>`}
         </div>
         <div class="doc-brand__latin">Majaal Agency</div>
+        <div class="doc-brand__title">${T('عرض سعر', 'Quotation')}</div>
       </div>
       <div class="doc-meta">
-        <div class="doc-meta__title">${T('عرض سعر', 'Quotation')}</div>
-        ${isEN() ? '' : '<div class="doc-meta__latin">Quotation</div>'}
         <dl class="doc-meta__rows">
           <dt>${T('رقم العرض', 'Quote no.')}</dt><dd>${esc(state.no || '—')}</dd>
           <dt>${T('التاريخ', 'Date')}</dt><dd>${fmtDate(state.date)}</dd>
@@ -2565,9 +2565,12 @@ function addPackage() {
 /* ============================================================================
    الكمية: − و + والكمية الظاهرة، وصفر معناها إن البند يخرج من العرض
    ============================================================================ */
+/* بنود الإدارة: منصة واحدة بس لكل بند — التانية بتتسعّر من SM-002 (١٠٠٠) أو SM-006 (١٥٠٠) */
+const QTY_ONE = ['SM-001', 'SM-005', 'SM-007', 'SM-008'];
 function maxQty(line) {
   const c = line && byCode(line.code);
   if (line && isPlatformLine(line.code)) return 1;
+  if (line && QTY_ONE.indexOf(line.code) >= 0) return 1;
   return c && c.single ? 1 : 999;
 }
 
@@ -4085,6 +4088,7 @@ function applyRoleUI() {
   const who = document.getElementById('whoami');
   if (who) who.textContent = ME || '';
   const tv = document.getElementById('topVer'); if (tv) tv.textContent = BUILD_ID;
+  const gv = document.getElementById('gateVer'); if (gv) gv.textContent = BUILD_ID;
   const tw = document.getElementById('topWho');
   if (tw) tw.textContent = (typeof ROLE !== 'undefined' && ROLE === 'admin' && ME) ? ('داخل باسم ' + ME) : 'مش مسجل';
 }
