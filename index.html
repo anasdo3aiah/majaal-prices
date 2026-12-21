@@ -592,7 +592,7 @@ body.show-preview .preview{display:block}
 .stepper input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .cat__ctl{display:inline-flex}
 .cat-stepper{display:inline-flex;align-items:center;border:1px solid #cfdcc9;background:#f4f9f2;border-radius:10px;overflow:hidden}
-.cat-stepper button{width:38px;height:40px;border:0;background:transparent;color:var(--navy);font-size:19px;font-weight:700;line-height:1;display:grid;place-items:center}
+.cat-stepper button{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:40px;border:0;background:transparent;color:var(--navy);font-size:19px;font-weight:700;line-height:1;display:grid;place-items:center}
 .cat-stepper button:active{background:#e6efe1}
 .cat-stepper__n{min-width:38px;text-align:center;font-family:var(--f-disp);font-size:15px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
 .btn-add{min-height:40px;padding:8px 14px}
@@ -791,7 +791,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v34</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v35</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -966,7 +966,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v34</span>
+    <span class="drawer__ver" id="buildVer">v35</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1077,7 +1077,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v34</span>
+      <span class="gate__ver">v35</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1111,7 +1111,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v34';
+const BUILD_ID = 'v35';
 
 const BRAND = {
   name: 'مجال',
@@ -1532,6 +1532,14 @@ function matches(c, q) {
   return !q || [c.name, c.code, c.unit, c.note, c.what, c.limits].join(' ').toLowerCase().includes(q);
 }
 
+/* الكمية اللي بتظهر على الكارت: كمية البند العادي، أو عدد المنصات للبنود متعددة المنصات */
+function catQty(c) {
+  if (c.code === PACKAGE.code) { const p = state.lines.find(isPackageLine); return p ? Math.max(1, Number(p.qty) || 1) : 0; }
+  if (isPlatformLine(c.code)) return state.lines.filter(l => !isPackageLine(l) && l.code === c.code).length;
+  const line = state.lines.find(l => l.code === c.code && !isPackageLine(l));
+  return line ? Math.max(1, Number(line.qty) || 1) : 0;
+}
+
 /* عدد مرات البند في العرض — بيتحسب لكل بند في الكتالوج */
 function catAddedCount(c) {
   if (c.code === PACKAGE.code) return state.lines.some(isPackageLine) ? 1 : 0;
@@ -1542,7 +1550,7 @@ function catAddedCount(c) {
 function catCtl(c) {
   const isPkg = c.code === PACKAGE.code;
   const cur = isPkg ? state.lines.find(isPackageLine) : state.lines.find(l => l.code === c.code && !isPackageLine(l));
-  const qty = isPkg ? (cur ? Math.max(1, Number(cur.qty) || 1) : 0) : catAddedCount(c);
+  const qty = catQty(c);
   const blocked = isPkg ? '' : addBlockedReason(c.code);
   if (!qty && blocked) {
     return `<button class="btn-add is-blocked" type="button" disabled>${esc(blocked)}</button>`;
@@ -1553,15 +1561,18 @@ function catCtl(c) {
       : `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ إضافة</button>`;
   }
   if (!isPkg && isPlatformLine(c.code)) {
-    return `<button class="btn-add" type="button" data-add="${esc(c.code)}">+ منصة تانية</button>`;
-  }
-  if (!isPkg && (c.type === 'adspend' || c.single)) {
-    return `<button class="btn-add is-added" type="button" disabled>✓ مضاف</button>`;
-  }
-  return `<div class="cat-stepper" role="group" aria-label="الكمية">
-      <button type="button" data-catdec="${esc(c.code)}" aria-label="أنقص واحد">−</button>
+    return `<div class="cat-stepper" role="group" aria-label="الكمية">
+      <button type="button" data-catdec="${esc(c.code)}" aria-label="أنقص واحد"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <span class="cat-stepper__n">${qty}</span>
-      <button type="button" data-catinc="${esc(c.code)}" aria-label="زوّد واحد">+</button>
+      <button type="button" data-add="${esc(c.code)}" aria-label="ضيف منصة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>`;
+  }
+  /* كل بند متضاف ليه زائد وناقص — حتى اللي مرة واحدة، الزائد بيتقفل عنده */
+  const atMax = !isPkg && c.single && qty >= 1;
+  return `<div class="cat-stepper" role="group" aria-label="الكمية">
+      <button type="button" data-catdec="${esc(c.code)}" aria-label="أنقص واحد"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="cat-stepper__n">${qty}</span>
+      <button type="button" data-catinc="${esc(c.code)}" aria-label="زوّد واحد"${atMax ? ' disabled' : ''}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>`;
 }
 
@@ -1603,7 +1614,7 @@ function catRow(c, num) {
     ? '<span class="chip chip--ad">مصروف إعلاني — مش أتعاب</span>'
     : (c.type === 'media' ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
   const priceTxt = c.price == null ? 'حسب الميزانية' : fmtNum(c.price);
-  const n = catAddedCount(c);
+  const n = catQty(c);
   const addedChip = n ? `<span class="chip chip--added">✓ مضاف${n > 1 ? ' · ' + n : ''}</span>` : '';
   const cls = 'cat' + (n ? ' is-added' : '') + (ui.lastCat === c.code ? ' is-last' : '');
   return `
