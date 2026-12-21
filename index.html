@@ -792,7 +792,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v38</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v39</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -967,7 +967,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v38</span>
+    <span class="drawer__ver" id="buildVer">v39</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1078,7 +1078,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v38</span>
+      <span class="gate__ver">v39</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1088,7 +1088,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v38</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v39</span></div>
   </form>
 </div>
 
@@ -1112,7 +1112,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v38';
+const BUILD_ID = 'v39';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1679,7 +1679,7 @@ function renderCatalogue() {
     let out = '', lastSub = null;
     for (const c of arr) {
       if (c.subgroup && c.subgroup !== lastSub) {
-        out += `<div class="cat-sub">${esc(c.subgroup)}</div>`;
+        out += `<div class="cat-sub">${esc(grpLabel(c.subgroup, c))}</div>`;
         lastSub = c.subgroup;
       }
       out += catRow(c, ++catSeq);
@@ -2033,6 +2033,27 @@ function itemName(c, fallback) {
 }
 function itemUnit(c) { return c ? enOr(c.unit || '', c.unitEn) : ''; }
 function itemWhat(c) { return c ? enOr(c.what || '', c.whatEn) : ''; }
+/* عناوين المجموعات بالإنجليزي — عشان العرض الإنجليزي يطلع كله إنجليزي.
+   لو الأدمن كتب «المجموعة بالإنجليزي» للبند، كلامه هو اللي يطلع. */
+const GROUP_EN = {
+  'الأساس': 'Basics',
+  'إدارة بمحتوى مختلف': 'Management with different content',
+  'إضافة بنفس المحتوى': 'Same-content add-on',
+  'متابعة الصفحة': 'Page follow-up',
+  'الإعلانات': 'Ads',
+  'التصوير': 'Photography',
+  'الخطة والإعداد': 'Planning & Setup',
+  'المحتوى': 'Content',
+  'خدمات': 'Services'
+};
+function grpLabel(raw, c) {
+  if (!isEN()) return raw;
+  if (c && (c.grpEn || '').trim()) return c.grpEn.trim();
+  const s = String(raw || '').trim();
+  const tail = s.indexOf('—') >= 0 ? s.split('—').pop().trim() : s;
+  return GROUP_EN[tail] || GROUP_EN[s] || s;
+}
+
 function divLabel(div) {
   if (!isEN()) return div;
   const hit = CATALOGUE.find(x => x.division === div && (x.divisionEn || '').trim());
@@ -2111,7 +2132,7 @@ function sheetHTML() {
           const c = byCode(l.code);
           const sg = c && c.subgroup ? c.subgroup : '';
           let out = '';
-          if (sg && sg !== lastSub) { out = (lastSub !== null ? '</div>' : '') + `<div class="doc-sub">${esc(sg)}</div><div class="doc-group">`; lastSub = sg; }
+          if (sg && sg !== lastSub) { out = (lastSub !== null ? '</div>' : '') + `<div class="doc-sub">${esc(grpLabel(sg, c))}</div><div class="doc-group">`; lastSub = sg; }
           return out + docItem(l);
         }).join('') + (lastSub !== null ? '</div>' : '');
       })()}
