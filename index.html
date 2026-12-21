@@ -708,7 +708,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 .gate__ver{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--muted,#6b7785);
   border:1px solid var(--line-2,#e3e0d8);border-radius:999px;padding:2px 8px;background:#fbfaf7}
-#btnAdmin[hidden],#btnLogout[hidden],#btnLogoutTop[hidden],#btnSettings[hidden]{display:none!important}
+#btnAdmin[hidden],#btnAdminTop[hidden],#btnLogout[hidden],#btnLogoutTop[hidden],#btnSettings[hidden]{display:none!important}
 #btnLogoutTop{padding:6px 10px;font-size:12px;font-weight:600;opacity:.92}
 #btnLogoutTop:hover{opacity:1}
 .adm{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:16px;
@@ -802,7 +802,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v47</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v48</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -978,7 +978,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v47</span>
+    <span class="drawer__ver" id="buildVer">v48</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1089,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v47</span>
+      <span class="gate__ver">v48</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1099,7 +1099,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v47</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v48</span></div>
   </form>
 </div>
 
@@ -1123,7 +1123,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v47';
+const BUILD_ID = 'v48';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
