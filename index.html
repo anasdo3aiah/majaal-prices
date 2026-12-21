@@ -802,7 +802,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v48</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v49</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -978,7 +978,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v48</span>
+    <span class="drawer__ver" id="buildVer">v49</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1089,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v48</span>
+      <span class="gate__ver">v49</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1099,7 +1099,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v48</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v49</span></div>
   </form>
 </div>
 
@@ -1123,7 +1123,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v48';
+const BUILD_ID = 'v49';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3573,6 +3573,11 @@ async function boot() {
   try {
     await bootSession();
   } catch (e) {
+    const known = e && ['no_session', 'session_expired', 'network', 'no_profile'].indexOf(e.message) >= 0;
+    if (!known) {
+      /* أي فشل غير متوقع: لازم يبان سبب بدل شاشة دخول فاضية من غير كلام */
+      try { showGate('حصلت مشكلة في تحميل الأبلكيشن — اقفل الصفحة وافتحها تاني.'); } catch (e2) {}
+    }
     return;   // مفيش جلسة: bootSession حوّلت لصفحة الدخول
   }
   applyBrandLogo();
@@ -3654,6 +3659,9 @@ const SB_URL = 'https://aildfsdxbsyopoyanzwt.supabase.co';
 const SB_KEY = 'sb_publishable_ZieAtSTxVefSDSuT0J4Zag_qFsem5t3';
 const SB_MAIL = '@majaal.app';
 const SESS_KEY = 'majaal-prices:sess:v2';
+const GATE_MSG_KEY = 'majaal-prices:gatemsg:v1';
+/* رسالة واضحة لمن يفتح اللينك جوه متصفح واتساب/فيسبوك اللي مش بيحفظ الجلسة */
+const STORAGE_MSG = 'المتصفح اللي فاتح منه اللينك مش بيحفظ الجلسة، وغالبًا لأنه متفتح جوه واتساب أو ماسنجر أو فيسبوك. افتح اللينك في Chrome أو Safari وسجّل دخول من هناك.';
 
 let SB_SESSION = null;
 
@@ -3661,12 +3669,14 @@ function sbLoadSession() {
   try { SB_SESSION = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { SB_SESSION = null; }
   return SB_SESSION;
 }
+let STORAGE_OK = true;
 function sbSaveSession(s) {
   SB_SESSION = s;
   try {
     if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s));
     else localStorage.removeItem(SESS_KEY);
-  } catch (e) { /* التخزين مش متاح */ }
+    STORAGE_OK = true;
+  } catch (e) { STORAGE_OK = false; /* التخزين مش متاح */ }
 }
 
 async function sbAuthFetch(path, body, token) {
@@ -3731,7 +3741,12 @@ async function sbRest(method, path, body, prefer) {
   const res = await fetch(SB_URL + '/rest/v1/' + path, {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body)
   });
-  if (res.status === 401) { sbSaveSession(null); location.reload(); throw Object.assign(new Error('unauth'), { status: 401 }); }
+  if (res.status === 401) {
+    sbSaveSession(null);
+    try { sessionStorage.setItem(GATE_MSG_KEY, 'خلصت الجلسة — سجّل دخول تاني.'); } catch (e2) {}
+    location.reload();
+    throw Object.assign(new Error('unauth'), { status: 401 });
+  }
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
@@ -3782,7 +3797,12 @@ function bindGate() {
     gateBusy(true);
     try {
       await sbSignIn(u, p);
-      location.reload();
+      /* الجلسة لازم تكون اتحفظت فعلًا قبل أي ريفريش: متصفحات واتساب وفيسبوك الداخلية
+         أحيانًا بتسمح بالكتابة وبعدين بتمسحها، وكانت النتيجة رجوع لشاشة الدخول من غير أي رسالة. */
+      let saved = false;
+      try { saved = !!localStorage.getItem(SESS_KEY); } catch (e2) { saved = false; }
+      if (!saved || !STORAGE_OK) { gateBusy(false); showGate(STORAGE_MSG); return; }
+      location.replace(location.pathname + '?in=1');
     } catch (err) {
       gateBusy(false);
       const bad = err.status === 400 || err.status === 401;
@@ -4020,7 +4040,16 @@ async function loadStateWithRetry() {
 
 async function bootSession() {
   sbLoadSession();
-  if (!SB_SESSION) { showGate(''); throw new Error('no_session'); }
+  if (!SB_SESSION) {
+    /* لسه راجعين من تسجيل دخول ومفيش جلسة؟ يبقى المتصفح مسحها: نقول السبب بدل شاشة فاضية */
+    let cameFromLogin = false;
+    try { cameFromLogin = /[?&]in=1/.test(location.search); } catch (e) { cameFromLogin = false; }
+    let pending = '';
+    try { pending = sessionStorage.getItem(GATE_MSG_KEY) || ''; sessionStorage.removeItem(GATE_MSG_KEY); } catch (e) { pending = ''; }
+    showGate(cameFromLogin ? STORAGE_MSG : pending);
+    if (cameFromLogin) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    throw new Error('no_session');
+  }
   let prof;
   try {
     prof = await sbRest('GET', 'mj_profiles?select=username,display_name,role&user_id=eq.' + SB_SESSION.user_id);
