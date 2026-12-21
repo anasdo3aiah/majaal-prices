@@ -400,12 +400,12 @@ body.show-preview .preview{display:block}
 .doc-notes__body{font-size:10.5pt;line-height:1.6;color:#4c5b70;white-space:pre-wrap;word-break:break-word}
 
 .doc-foot{margin-top:3.2mm;padding-top:2mm;border-top:2px solid var(--navy);display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;break-inside:avoid}
-.doc-foot__brand{font-family:var(--f-disp);font-weight:800;font-size:13pt;color:var(--navy)}
+.doc-foot__brand{font-family:var(--f-disp);font-weight:800;font-size:12pt;color:var(--navy);margin-top:1.2mm;letter-spacing:.02em}
 .doc-foot__line{font-size:10.5pt;color:var(--muted);margin-top:.8mm}
 .doc-foot__phone{font-family:var(--f-disp);font-weight:700;font-size:11.5pt;color:var(--navy);margin-top:1mm;direction:ltr;unicode-bidi:isolate}
 .doc-foot__sales{font-family:var(--f-disp);font-weight:700;font-size:11.5pt;color:var(--navy);margin-top:1mm}
 .doc-foot__right{text-align:end;font-size:10.5pt;color:var(--muted)}
-.doc-foot__thanks{font-family:var(--f-disp);font-weight:700;font-size:11pt;color:var(--gold);margin-bottom:.8mm}
+.doc-foot__thanks{font-family:var(--f-disp);font-weight:600;font-size:10.5pt;color:var(--muted);margin-top:.8mm}
 
 /* ===== الدرج (العروض المحفوظة) ===== */
 .scrim{position:fixed;inset:0;background:rgba(11,31,51,.42);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -791,7 +791,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v35</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v36</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -966,7 +966,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v35</span>
+    <span class="drawer__ver" id="buildVer">v36</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1077,7 +1077,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v35</span>
+      <span class="gate__ver">v36</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1111,7 +1111,10 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v35';
+const BUILD_ID = 'v36';
+
+/* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
+const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
 
 const BRAND = {
   name: 'مجال',
@@ -2057,14 +2060,13 @@ function sheetHTML() {
     <header class="doc-head">
       <div class="doc-brand">
         <div class="doc-brand__mark">
-          ${BRAND.logo ? `<div class="doc-brand__square has-logo"><img class="brand__img" src="${esc(BRAND.logo)}" alt="${esc(docBrandName())}"></div>` : `<div class="doc-brand__square">م</div>`}
-          <div class="doc-brand__name">${esc(BRAND.name)}</div>
+          ${BRAND.logo ? `<div class="doc-brand__square has-logo"><img class="brand__img" src="${esc(BRAND.logo)}" alt="Majaal Agency"></div>` : `<div class="doc-brand__square">م</div>`}
         </div>
         <div class="doc-brand__latin">Majaal Agency</div>
       </div>
       <div class="doc-meta">
         <div class="doc-meta__title">${T('عرض سعر', 'Quotation')}</div>
-        <div class="doc-meta__latin">${T('Quotation', 'Majaal Agency')}</div>
+        ${isEN() ? '' : '<div class="doc-meta__latin">Quotation</div>'}
         <dl class="doc-meta__rows">
           <dt>${T('رقم العرض', 'Quote no.')}</dt><dd>${esc(state.no || '—')}</dd>
           <dt>${T('التاريخ', 'Date')}</dt><dd>${fmtDate(state.date)}</dd>
@@ -2178,18 +2180,16 @@ function sheetHTML() {
 
   const footPhone = String(state.phone || '').trim();
   const salesName = String(state.sales || '').trim();
-  const contactBits = [BRAND.site, footPhone, BRAND.phone, BRAND.email].filter(Boolean).map(esc).join('  ·  ');
-  const salesLine = salesName ? `<div class="doc-foot__sales">${esc(salesName)}</div>` : '';
+  const contactBits = [footPhone, BRAND.phone].filter(Boolean).map(esc).join('  ·  ');
+  const salesLineText = salesName ? esc(salesName) : '';
+  const salesLine = '';
 
   const foot = `
     <footer class="doc-foot">
       <div>
-        <div class="doc-foot__brand">${esc(BRAND.name)}</div>
-        <div class="doc-foot__line">${contactBits || '&nbsp;'}</div>
-        ${salesLine}
-      </div>
-      <div class="doc-foot__right">
-        <div class="doc-foot__thanks">${T('شكرًا لثقتكم', 'Thank you for your trust')}</div>
+        <div class="doc-foot__line">${[salesLineText, contactBits].filter(Boolean).join('  ·  ') || '&nbsp;'}</div>
+        <div class="doc-foot__brand">Majaal Agency</div>
+        <div class="doc-foot__thanks">${esc(T(FOOTER_CLOSING.ar, FOOTER_CLOSING.en))}</div>
       </div>
     </footer>`;
 
