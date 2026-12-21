@@ -371,12 +371,13 @@ body.show-preview .preview{display:block}
 .item__amount{text-align:end;flex:none;min-width:34mm}
 .item__qty{font-size:13pt;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
 .item__total{font-family:var(--f-disp);font-weight:800;font-size:14pt;font-variant-numeric:tabular-nums;line-height:1.25}
-.item__scope{font-size:14pt;line-height:1.3;color:#42516a;margin-top:1mm;max-width:176mm}
+.item__scope{font-size:11pt;line-height:1.35;color:#4a5a72;margin-top:1mm;max-width:176mm}
 .item__scope-list{margin:.9mm 0 0;padding:0;list-style:none}
 .item__scope-list--2col{columns:2;column-gap:6mm}
-.item__scope-list li{position:relative;padding-right:3.6mm;font-size:14pt;line-height:1.24;color:#42516a}
+.item__scope-list li{position:relative;padding-right:3.6mm;font-size:11pt;line-height:1.3;color:#4a5a72;font-weight:400}
 .item__scope-list li + li{margin-top:.08mm}
-.item__scope-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:700}
+.item__scope-label{display:block;font-weight:600;font-size:11pt;color:#33415c;margin-bottom:.6mm}
+.item__scope-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:400}
 .item__break{display:flex;flex-wrap:wrap;gap:1.8mm 5mm;margin-top:1.6mm;padding:1.8mm 2.8mm;background:#f6f4ee;border-radius:1.4mm;font-size:13pt;color:var(--ink-2)}
 .item__break b{font-variant-numeric:tabular-nums;font-family:var(--f-disp)}
 .item__break .sep{color:var(--line-2)}
@@ -572,7 +573,7 @@ body.show-preview .preview{display:block}
 .cat-sub{display:flex;align-items:center;gap:8px;margin:16px 0 4px;padding-top:10px;border-top:1px dashed var(--line-2);
   font-family:var(--f-disp);font-size:12.5px;font-weight:700;color:var(--sub-ink)}
 .cat-sub:first-of-type{margin-top:10px}
-.doc-sub{font-family:var(--f-disp);font-size:12pt;font-weight:800;color:#7a5312;margin:2.6mm 0 .8mm;
+.doc-sub{font-family:var(--f-disp);font-size:12pt;font-weight:800;color:#7a5312;margin:2.6mm 0 .8mm;break-after:avoid;break-inside:avoid;
   padding:1mm 2.6mm;background:#f6efdf;border-radius:1.4mm;break-after:avoid}
 .doc-group{border-inline-start:2.4px solid #e2d3b0;padding-inline-start:3mm;margin-top:1.6mm;break-inside:auto}
 .doc-group:first-of-type{margin-top:.6mm}
@@ -792,7 +793,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v39</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v40</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -967,7 +968,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v39</span>
+    <span class="drawer__ver" id="buildVer">v40</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1078,7 +1079,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v39</span>
+      <span class="gate__ver">v40</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1088,7 +1089,7 @@ body.gate-open{overflow:hidden}
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v39</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v40</span></div>
   </form>
 </div>
 
@@ -1112,7 +1113,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v39';
+const BUILD_ID = 'v40';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1371,11 +1372,15 @@ function lineMath(line) {
     const baseDays = CAMPAIGN_DAYS[line.code] || 10;
     const days = adDays() || baseDays;
     const rate = CAMPAIGN_RATE[line.code] || 0;
-    /* حملة الـ10 أيام: 350 × الأيام. الشهري: سعره ثابت مهما كانت المدة */
-    const total = rate ? rate * days : base;
+    /* الشهر الكامل بياخد سعر الإدارة الشهرية من الكتالوج، مش 350 × 30.
+       أقل من شهر: 350 × الأيام زي ما هو. */
+    const monthCode = line.code === 'MB-002' ? 'SM-011' : 'SM-010';
+    const monthCat = byCode(monthCode);
+    const monthPrice = Math.max(0, Number(monthCat ? monthCat.price : 8000) || 8000);
+    const total = rate ? (days >= 30 ? monthPrice : rate * days) : base;
     return {
       kind: 'media', qty: 1, base, baseDays, days, rate,
-      extraDays: Math.max(0, days - baseDays), extra: Math.max(0, total - base),
+      extraDays: Math.max(0, days - baseDays), extra: Math.max(0, total - base), monthly: days >= 30, monthPrice,
       perCampaign: base, budget: 0, rule: 'campaign',
       total, overridden: false
     };
@@ -1890,7 +1895,9 @@ function mediaRow(line) {
         <span>الأتعاب: <b>${fmtNum(m.total)} ج.م</b></span>
         <span class="rule">${ruleTxt}</span>
       </div>
-      ${m.rate ? `<div class="fee-line"><span class="ctrl-label">${fmtNum(m.rate)} ج.م في اليوم × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} — المدة بتيجي من المصروف الإعلاني، فكل يوم تزيده بيزوّد الأتعاب لوحده</span></div>` : ''}
+      ${m.rate ? (m.monthly
+        ? `<div class="fee-line"><span class="ctrl-label">${m.days} يوم = شهر كامل — الأتعاب بسعر الإدارة الشهرية ${fmtNum(m.total)} ج.م، مش ${fmtNum(m.rate)} × ${m.days}</span></div>`
+        : `<div class="fee-line"><span class="ctrl-label">${fmtNum(m.rate)} ج.م في اليوم × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} — المدة بتيجي من المصروف الإعلاني، فكل يوم تزيده بيزوّد الأتعاب لوحده</span></div>`) : ''}
     </div>
   </div>`;
 }
@@ -1911,7 +1918,7 @@ function adRow(line) {
       </div>
       <div class="tier" style="font-size:11.5px">${(() => {
         const c = state.lines.find(l => isRateCampaign(l.code));
-        if (c) return `المدة دي هي مدة الحملة: ${fmtNum(CAMPAIGN_RATE[c.code])} ج.م في اليوم، فأتعاب الحملة بتزيد مع كل يوم تزيده لوحدها.`;
+        if (c) return `المدة دي هي مدة الحملة: ${fmtNum(CAMPAIGN_RATE[c.code])} ج.م في اليوم لأي مدة أقل من شهر، والشهر الكامل (٣٠ يوم) بسعر الإدارة الشهرية.`;
         return 'المدة دي هي مدة المصروف الإعلاني.';
       })()}</div>
       <div class="tier" data-out="calc">${adCalcText(m)}</div>
@@ -2127,14 +2134,16 @@ function sheetHTML() {
         <div class="div-head__count">${lines.length} ${isEN() ? (lines.length === 1 ? 'item' : 'items') : (lines.length === 1 ? 'بند' : 'بنود')}</div>
       </div>
       ${(() => {
-        let lastSub = null;
-        return services.map(l => {
+        /* المجموعات بتتبني صريحة: عنوان المجموعة فوق بنودها، ومفيش مجموعة من غير عنوان */
+        const groups = [];
+        services.forEach(l => {
           const c = byCode(l.code);
-          const sg = c && c.subgroup ? c.subgroup : '';
-          let out = '';
-          if (sg && sg !== lastSub) { out = (lastSub !== null ? '</div>' : '') + `<div class="doc-sub">${esc(grpLabel(sg, c))}</div><div class="doc-group">`; lastSub = sg; }
-          return out + docItem(l);
-        }).join('') + (lastSub !== null ? '</div>' : '');
+          const raw = (c && (c.subgroup || c.group)) || 'خدمات';
+          const label = grpLabel(raw, c);
+          if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, items: [] });
+          groups[groups.length - 1].items.push(l);
+        });
+        return groups.map(g => `<div class="doc-group"><div class="doc-sub">${esc(g.label)}</div>${g.items.map(docItem).join('')}</div>`).join('');
       })()}
       ${ads.length ? `
       <div class="ad-sec">
@@ -2273,7 +2282,7 @@ function docService(line) {
         <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
-    <div class="item__scope"><b>${T('نطاق الخدمة:', 'Scope of service:')}</b>${scopeList(itemWhat(c))}</div>
+    <div class="item__scope"><span class="item__scope-label">${T('نطاق الخدمة:', 'Scope of service:')}</span>${scopeList(itemWhat(c))}</div>
   </div>`;
 }
 
@@ -2292,7 +2301,7 @@ function docMedia(line) {
         <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
-    <div class="item__scope"><b>${T('نطاق الخدمة:', 'Scope of service:')}</b>${scopeList(itemWhat(c))}</div>
+    <div class="item__scope"><span class="item__scope-label">${T('نطاق الخدمة:', 'Scope of service:')}</span>${scopeList(itemWhat(c))}</div>
   </div>`;
 }
 
