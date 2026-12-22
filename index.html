@@ -804,7 +804,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v52</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v53</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -980,7 +980,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v52</span>
+    <span class="drawer__ver" id="buildVer">v53</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1091,7 +1091,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v52</span>
+      <span class="gate__ver">v53</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1102,7 +1102,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v52</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v53</span></div>
   </form>
 </div>
 
@@ -1126,7 +1126,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v52';
+const BUILD_ID = 'v53';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1368,12 +1368,23 @@ function syncAdDays() {
 
 /* المدة اللي بتحكم على أتعاب الحملة — من بند المصروف الإعلاني */
 const MAX_CAMPAIGN_DAYS = 22;   /* أقصى مدة للحملة ٢٢ يوم — فوق كده الشهر بياخد بند الإدارة الشهرية */
-function adDays() {
-  const l = state.lines.find(x => x.type === 'adspend');
+/* كل بند حملة بيقرا المصروف المتاعه هو، مش «بند المصروف» عشوائي:
+   بنود ميتا (MB-001/MB-002) بتقرا بند المصروف الإعلاني AD-001،
+   وجوجل بقت بند لوحده وعنده مبلغه اليومي وأيامه هو. */
+const GA_ADS = 'GA-001';
+const SPEND_SOURCE = { 'MB-001': 'AD-001', 'MB-002': 'AD-001', 'GA-001': GA_ADS };
+function spendLineFor(code) {
+  const srcCode = SPEND_SOURCE[code] || 'AD-001';
+  return state.lines.find(l => !isPackageLine(l) && l.code === srcCode) || null;
+}
+function spendDays(code) {
+  const l = spendLineFor(code);
   const d = l ? Number(l.days) || 0 : 0;
   const v = d > 0 ? d : campaignDays();
   return Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, v));
 }
+/* اسم قديم، سايبينه عشان أي حاجة لسه بتناديه */
+function adDays() { return spendDays('MB-001'); }
 
 function lineMath(line) {
   if (line.type === 'adspend') {
@@ -1392,7 +1403,7 @@ function lineMath(line) {
     const cat = byCode(line.code);
     const base = Math.max(0, Number(cat ? cat.price : 3500) || 0);
     const baseDays = CAMPAIGN_DAYS[line.code] || 10;
-    const days = adDays() || baseDays;
+    const days = spendDays(line.code) || baseDays;
     const rate = CAMPAIGN_RATE[line.code] || 0;
     /* الشهر الكامل بياخد سعر الإدارة الشهرية من الكتالوج، مش 350 × 30.
        أقل من شهر: 350 × الأيام زي ما هو. */
@@ -1418,6 +1429,20 @@ function lineMath(line) {
       itemsSum: firstMonth, onceSum, monthlySum
     };
   }
+  if (line.code === GA_ADS) {
+    /* جوجل زي ميتا: مبلغ يومي × أيام (٢٢ يوم كحد أقصى)، والصافي عليه 20% (14% ضريبة + 6% إداري)،
+       وفوقهم أتعاب الإدارة من الكتالوج. */
+    const fee = Math.max(0, Number(line.price) || 0);
+    const daily = Math.max(0, Number(line.daily) || 0);
+    const days = Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Number(line.days) || 0));
+    const net = daily * days;
+    const uplift = net * AD_UPLIFT_RATE;
+    return {
+      kind: 'google', fee, daily, days, net,
+      tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE,
+      uplift, spend: net + uplift, total: fee + net + uplift
+    };
+  }
   const qty = Math.max(1, Number(line.qty) || 1);
   const unit = Math.max(0, Number(line.price) || 0);
   return { kind: 'service', qty, unit, total: unit * qty };
@@ -1437,7 +1462,9 @@ function discountBase() {
   let base = 0;
   for (const line of state.lines) {
     if (isDiscountExcluded(line)) continue;
-    base += lineMath(line).total;
+    const m = lineMath(line);
+    /* في بند جوجل: الأتعاب بس هي اللي تدخل في وعاء الخصم، مصروف جوجل لأ — زي AD-001 */
+    base += (m.kind === 'google') ? m.fee : m.total;
   }
   return base;
 }
@@ -1460,24 +1487,29 @@ function discountMath() {
 
 function totals() {
   let services = 0, adTotal = 0, adNet = 0, adUplift = 0;
+  let gSpend = 0, gSpendNet = 0, gSpendUplift = 0;
   const byDiv = new Map();
   for (const line of state.lines) {
     const m = lineMath(line);
     const div = divisionOf(line);
     byDiv.set(div, (byDiv.get(div) || 0) + m.total);
     if (m.kind === 'adspend') { adTotal += m.total; adNet += m.net; adUplift += m.uplift; }
+    else if (m.kind === 'google') {
+      /* أتعاب جوجل أتعاب، ومصروف جوجل بيتحسب لوحده في الإجمالي */
+      gSpend += m.spend; gSpendNet += m.net; gSpendUplift += m.uplift; services += m.fee;
+    }
     else services += m.total;
   }
   // الخصم بيتشال من الإجمالي قبل الضريبة، ومحدود بسقف الخصم المعتمد من الإدارة.
   const dm = discountMath();
   const discount = dm.amount;
-  const subtotal = services + adTotal;
+  const subtotal = services + adTotal + gSpend;
   const net = Math.max(0, subtotal - discount);
   // الضريبة بتتحسب على إجمالي الفاتورة بعد الخصم لما الزرار يبقى مفتوح.
   // زيادة الـ20% جوه بند الإعلان عرض بس، ومش بتغيّر وعاء الضريبة.
   const base = state.vat ? net : 0;
   const vat = base * VAT_RATE;
-  return { byDiv, services, adTotal, adNet, adUplift, subtotal, discount, net, vatBase: base, vat, grand: net + vat,
+  return { byDiv, services, adTotal, adNet, adUplift, gSpend, gSpendNet, gSpendUplift, subtotal, discount, net, vatBase: base, vat, grand: net + vat,
            discountBase: dm.base, discountCap: dm.cap, discountRate: dm.rate, discountMode: dm.mode, discountValue: dm.value, discountClamped: dm.clamped };
 }
 
@@ -1642,7 +1674,7 @@ function syncCatCtl(code) {
 function catRow(c, num) {
   const typeChip = c.type === 'adspend'
     ? '<span class="chip chip--ad">مصروف إعلاني — مش أتعاب</span>'
-    : (c.type === 'media' ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
+    : ((c.type === 'media' || c.code === GA_ADS) ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
   const priceTxt = c.price == null ? 'حسب الميزانية' : fmtNum(c.price);
   const n = catQty(c);
   const addedChip = n ? `<span class="chip chip--added">✓ مضاف${n > 1 ? ' · ' + n : ''}</span>` : '';
@@ -1761,6 +1793,7 @@ function renderLines() {
 
 function lineRow(line) {
   if (line.type === 'package') return packageRow(line);
+  if (line.code === GA_ADS) return googleRow(line);
   if (line.type === 'media' || isCampaignItem(line.code)) return mediaRow(line);
   if (line.type === 'adspend') return adRow(line);
   return serviceRow(line);
@@ -1958,6 +1991,58 @@ function adRow(line) {
   </div>`;
 }
 
+/* بند جوجل: أتعاب الإدارة + مصروف جوجل اليومي × الأيام + 20%، في بند واحد بدل بندين */
+function googleRow(line) {
+  const c = byCode(line.code);
+  if (!c) return '';
+  const m = lineMath(line);
+  const override = Math.abs(m.fee - c.price) > 0.004;
+  return `
+  <div class="line" data-line="${esc(line.id)}" style="border-color:#d6e2f0;background:#f7fafe">
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span><span class="chip">${esc(c.unit)}</span>${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, null)}
+    <div class="sub-box">
+      <div class="sub-box__head"><span>المبلغ اليومي اللي بتدفعه لجوجل</span><span>مدة الحملة (أيام)</span></div>
+      <div class="sub-box__grid">
+        <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي لجوجل">
+        <span class="unit-suffix">ج.م / يوم</span>
+        <input type="number" inputmode="numeric" min="1" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام حملة جوجل (٢٢ يوم كحد أقصى)">
+        <span class="unit-suffix">يوم</span>
+      </div>
+      <div class="tier" data-out="gcalc">${googleCalcText(m)}</div>
+      <div class="fee-line">
+        <span>الأتعاب <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
+        <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
+        <span>20% <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
+        <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
+      </div>
+    </div>
+    <div class="line__controls">
+      <span class="ctrl-label">سعر الأتعاب</span>
+      <span class="price-box">
+        <input type="number" inputmode="numeric" min="0" step="50" value="${m.fee}" data-price="${esc(line.id)}" aria-label="أتعاب إدارة إعلانات جوجل">
+        <span class="unit-suffix">ج.م</span>
+      </span>
+      ${removeBtn(line.id)}
+    </div>
+  </div>`;
+}
+
+function googleCalcText(m) {
+  if (!(m.daily > 0 && m.days > 0)) return 'اكتب المبلغ اليومي وعدد الأيام، وصافي المصروف بيتحسب لوحده.';
+  return `${fmtNum(m.daily)} ج.م / يوم × ${m.days} يوم = <b>${fmtNum(m.net)} ج.م</b> صافي، + 20% = <b>${fmtNum(m.spend)} ج.م</b>`;
+}
+
+function syncGoogleOutputs(line) {
+  const row = document.querySelector(`[data-line="${line.id}"]`);
+  if (!row) return;
+  const m = lineMath(line);
+  const set = (key, html) => { const el = row.querySelector(`[data-out="${key}"]`); if (el) el.innerHTML = html; };
+  set('gcalc', googleCalcText(m));
+  set('net', fmtNum(m.net));
+  set('uplift', fmtNum(m.uplift));
+  set('total', fmtNum(m.total) + ' ج.م');
+}
+
 /* سطر الحساب تحت الخانتين: المبلغ اليومي × الأيام = الصافي */
 function adCalcText(m) {
   if (!(m.daily > 0 && m.days > 0)) return 'اكتب المبلغ اليومي وعدد الأيام، والصافي بيتحسب لوحده.';
@@ -1991,6 +2076,7 @@ function renderSummary() {
   const rows = [];
   rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي أتعاب الخدمات</span><span class="sum-row__val">${money(t.services)}</span></div>`);
   if (hasAd) rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي المصروف الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.adNet)} + زيادة 20% = ${fmtNum(t.adUplift)})</span></span><span class="sum-row__val">${money(t.adTotal)}</span></div>`);
+  if (t.gSpend > 0) rows.push(`<div class="sum-row"><span class="sum-row__label">مصروف Google الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.gSpendNet)} + زيادة 20% = ${fmtNum(t.gSpendUplift)})</span></span><span class="sum-row__val">${money(t.gSpend)}</span></div>`);
   if (t.discount > 0) rows.push(`<div class="sum-row sum-row--disc"><span class="sum-row__label">خصم ${t.discountMode === 'percent' ? fmtNum(t.discountRate * 100) + '%' : ''} <span class="unit-suffix">(على أتعاب ${fmtNum(t.discountBase)})</span></span><span class="sum-row__val">− ${money(t.discount)}</span></div>`);
   if (state.vat) rows.push(`<div class="sum-row sum-row--vat"><span class="sum-row__label">ضريبة القيمة المضافة 14% <span class="unit-suffix">(على إجمالي الفاتورة)</span></span><span class="sum-row__val">${money(t.vat)}</span></div>`);
   rows.push(`<div class="sum-row sum-row--total"><span class="sum-row__label">الإجمالي النهائي</span><span class="sum-row__val">${money(t.grand)}</span></div>`);
@@ -2145,10 +2231,14 @@ function sheetHTML() {
     if (!lines.length) return '';
     const services = lines.filter(l => l.type !== 'adspend');
     const ads = lines.filter(l => l.type === 'adspend');
-    const sSum = services.reduce((s, l) => s + lineMath(l).total, 0);
+    /* في بند جوجل: الأتعاب لوحدها في «أتعاب»، ومصروف جوجل لوحده — عشان سطر القسم ما يقولش أتعاب على مصروف */
+    const sSum = services.reduce((s, l) => { const m = lineMath(l); return s + (m.kind === 'google' ? m.fee : m.total); }, 0);
     const aSum = ads.reduce((s, l) => s + lineMath(l).total, 0);
-    const breakdown = ads.length
-      ? `<span class="div-sub__label" style="font-size:10.5pt;color:#5a6b82">${isEN() ? `(fees ${fmtNum(sSum)} + ad spend ${fmtNum(aSum)})` : `(أتعاب ${fmtNum(sSum)} + مصروف إعلاني ${fmtNum(aSum)})`}</span>`
+    const gSum = services.reduce((s, l) => { const m = lineMath(l); return s + (m.kind === 'google' ? m.spend : 0); }, 0);
+    const breakdown = (ads.length || gSum > 0)
+      ? `<span class="div-sub__label" style="font-size:10.5pt;color:#5a6b82">${isEN()
+          ? `(fees ${fmtNum(sSum)}${aSum > 0 ? ` + ad spend ${fmtNum(aSum)}` : ''}${gSum > 0 ? ` + Google spend ${fmtNum(gSum)}` : ''})`
+          : `(أتعاب ${fmtNum(sSum)}${aSum > 0 ? ` + مصروف إعلاني ${fmtNum(aSum)}` : ''}${gSum > 0 ? ` + مصروف جوجل ${fmtNum(gSum)}` : ''})`}</span>`
       : '';
     return `
     <section class="div-block">
@@ -2180,7 +2270,7 @@ function sheetHTML() {
       </div>` : ''}
       <div class="div-sub">
         <span class="div-sub__label">${T('إجمالي القسم', 'Section total')} ${breakdown}</span>
-        <span class="div-sub__val">${docMoney(sSum + aSum)}</span>
+        <span class="div-sub__val">${docMoney(sSum + aSum + gSum)}</span>
       </div>
     </section>`;
   }).join('');
@@ -2219,6 +2309,12 @@ function sheetHTML() {
             <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)} + 20% ${fmtNum(t.adUplift)}` : `صافي ${fmtNum(t.adNet)} + زيادة 20% ${fmtNum(t.adUplift)}`}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
+        </div>` : ''}
+        ${t.gSpend > 0 ? `<div class="tot-row tot-row--sub">
+          <span class="tot-row__label">${T('مصروف Google الإعلاني', 'Google ad spend')}
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)} + 20% ${fmtNum(t.gSpendUplift)}` : `صافي ${fmtNum(t.gSpendNet)} + زيادة 20% ${fmtNum(t.gSpendUplift)}`}</span>
+          </span>
+          <span class="tot-row__val">${fmtNum(t.gSpend)}</span>
         </div>` : ''}${discRow}
         ${vatRow}
         <div class="tot-row tot-row--grand">
@@ -2279,6 +2375,7 @@ function stripAdUpliftNote(text) {
 
 function docItem(line) {
   if (line.type === 'package') return docPackage(line);
+  if (line.code === GA_ADS) return docGoogle(line);
   if (line.type === 'media') return docMedia(line);
   if (line.type === 'adspend') return docAd(line);
   return docService(line);
@@ -2358,6 +2455,39 @@ function docAd(line) {
       <span>${T('إجمالي المصروف الإعلاني', 'Ad spend total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
     </div>
     ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
+  </div>`;
+}
+
+function docGoogle(line) {
+  const c = byCode(line.code);
+  if (!c) return '';
+  const m = lineMath(line);
+  const calc = (m.daily > 0 && m.days > 0)
+    ? (isEN()
+        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
+        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
+    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
+  const scope = stripAdUpliftNote(itemWhat(c));
+  return `
+  <div class="item">
+    <div class="item__top">
+      <div class="item__title">
+        <div class="item__name">${esc(docLineName(line))}</div>
+        ${docChips(c.code, itemUnit(c))}
+      </div>
+      <div class="item__amount">
+        <div class="item__qty">${calc}</div>
+        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
+      </div>
+    </div>
+    <div class="item__break">
+      <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
+      <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
+      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
+      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
+    </div>
+    ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
   </div>`;
 }
 
@@ -2541,6 +2671,7 @@ function refreshLineUI(line) {
     if (line.type === 'media') syncMediaRow(row, m);
   }
   if (line.type === 'adspend') syncAdOutputs(line);
+  if (line.code === GA_ADS) syncGoogleOutputs(line);
   syncCatCtl(line.code);
   updateGroupSums();
   renderSummary();
@@ -2589,6 +2720,7 @@ function addLine(code) {
   }
   if (c.type === 'media') state.lines.push({ id: uid(), type: 'media', code, name: c.name, qty: 1, budget: 0, override: null });
   else if (c.type === 'adspend') state.lines.push({ id: uid(), type: 'adspend', code, name: c.name, daily: 0, days: campaignDays() });
+  else if (code === GA_ADS) state.lines.push({ id: uid(), type: 'service', code, name: c.name, qty: 1, price: c.price, daily: 0, days: campaignDays() });
   else state.lines.push({ id: uid(), type: 'service', code, name: c.name, qty: 1, price: c.price });
   afterLinesChange();
   toast(`اتضاف: ${c.name}`);
