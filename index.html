@@ -790,6 +790,8 @@ body.gate-open{overflow:hidden}
 .gate__btn:disabled{opacity:.65}
 .gate__err{margin-top:14px;padding:10px 12px;border-radius:10px;background:#fff6f6;border:1px solid #e2bcbc;
   color:#8a2f2f;font-size:13px;line-height:1.5}
+.gate__note{margin-top:14px;padding:9px 12px;border-radius:10px;background:#fbf7ea;border:1px solid #e6d9b8;
+  color:#6b5a2b;font-size:12.5px;line-height:1.55}
 .gate__foot{margin-top:16px;font-size:11.5px;color:var(--muted,#6b7785);text-align:center}
 
 </style>
@@ -802,7 +804,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v49</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v52</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -978,7 +980,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v49</span>
+    <span class="drawer__ver" id="buildVer">v52</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1089,7 +1091,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v49</span>
+      <span class="gate__ver">v52</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1098,8 +1100,9 @@ body.gate-open{overflow:hidden}
     <label for="gatePass">كلمة السر</label>
     <input id="gatePass" name="password" type="password" autocomplete="current-password" required>
     <div class="gate__err" id="gateErr" hidden></div>
+    <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v49</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v52</span></div>
   </form>
 </div>
 
@@ -1123,7 +1126,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v49';
+const BUILD_ID = 'v52';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1243,11 +1246,18 @@ const uid = () => 'l' + Math.random().toString(36).slice(2, 9);
 const byCode = code => CATALOGUE.find(c => c.code === code) || null;
 const isPackageLine = l => l.type === 'package';
 
+/* ترتيب بنود الإعلانات: حملة الـ10 أيام الأول، بعدها الإدارة الشهرية، بعدها المنصة الإضافية.
+   الأربعة في الداتابيز بنفس خانة order، فكان ترتيبهم بيتحدد بحاجة مش مضمونة، وبيطلع
+   مختلف عن اللي أنس عايزه. الترتيب ده محلي في الصفحة ومش بيغيّر أي حاجة في الداتابيز. */
+const ADS_ORDER = ['MB-001', 'SM-010', 'MB-002', 'SM-011', 'GA-001'];
+const adsRank = code => { const i = ADS_ORDER.indexOf(code); return i < 0 ? ADS_ORDER.length : i; };
+
 /* ترتيب الكتالوج المعتمد (خانة order) — نفس الترتيب في الشاشة وفي الورق */
 function catOrder(line) {
   if (isPackageLine(line)) return 9999;
   const c = byCode(line.code);
-  return c && Number.isFinite(Number(c.order)) ? Number(c.order) : 999;
+  const o = c && Number.isFinite(Number(c.order)) ? Number(c.order) : 999;
+  return o * 100 + (c ? adsRank(c.code) : 0);
 }
 function sortedLines(list) {
   return list.slice().sort((a, b) => catOrder(a) - catOrder(b));
@@ -1523,13 +1533,15 @@ function savedList() {
 }
 function writeSaved(list) {
   try { localStorage.setItem(STORE.saved, JSON.stringify(list)); }
-  catch (e) { toast('مقدرتش أحفظ: مساحة المتصفح ممتلئة'); }
+  catch (e) { toast('مقرتش أحفظ في المتصفح — التخزين مش متاح'); }
 }
 
 function nextQuoteNo() {
   const year = new Date().getFullYear();
-  let seq = Number(localStorage.getItem(STORE.seq) || 0) + 1;
-  localStorage.setItem(STORE.seq, String(seq));
+  let seq = 0;
+  try { seq = Number(localStorage.getItem(STORE.seq) || 0) || 0; } catch (e) { seq = MEM.seq; }
+  seq += 1;
+  try { localStorage.setItem(STORE.seq, String(seq)); } catch (e) { MEM.seq = seq; }
   return `MJ-${year}-${String(seq).padStart(3, '0')}`;
 }
 
@@ -1656,7 +1668,11 @@ function renderCatalogue() {
   const q = ui.search.trim().toLowerCase();
   const box = $('#catalogue');
   const showPkg = (ui.division === 'الكل' || ui.division === PACKAGE.division) && matches(PACKAGE, q);
-  const rows = visibleCatalogue().filter(c => (ui.division === 'الكل' || c.division === ui.division) && matches(c, q));
+  const rows = visibleCatalogue()
+    .filter(c => (ui.division === 'الكل' || c.division === ui.division) && matches(c, q))
+    .map((c, i) => ({ c, i }))
+    .sort((x, y) => (Number(x.c.order) || 999) - (Number(y.c.order) || 999) || adsRank(x.c.code) - adsRank(y.c.code) || x.i - y.i)
+    .map(o => o.c);
 
   const pkgCard = showPkg ? `
     <div class="cat cat--pkg" style="background:#fbf7ee;border:1px solid #ecdcbb;border-radius:12px;padding:12px;margin-top:10px;margin-bottom:6px">
@@ -1841,6 +1857,7 @@ function serviceRow(line) {
         <span class="unit-suffix">ج.م</span>
       </span>
       ${override ? `<span class="override-note">الأصلي <s>${fmtNum(c.price)}</s> <button class="link-btn" type="button" data-reset="${esc(line.id)}">رجّع السعر</button></span>` : ''}
+      ${plat ? removeBtn(line.id) : ''}
     </div>
     ${plat ? platformField(line) : ''}
   </div>`;
@@ -1906,6 +1923,7 @@ function mediaRow(line) {
       </div>
       ${m.rate ? `<div class="fee-line"><span class="ctrl-label">${fmtNum(m.rate)} ج.م في اليوم × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} — المدة بتيجي من المصروف الإعلاني، وحدها الأقصى ٢٢ يوم</span></div>` : ''}
     </div>
+    ${plat ? `<div class="line__controls">${removeBtn(line.id)}</div>` : ''}
   </div>`;
 }
 
@@ -2633,7 +2651,13 @@ function bumpCat(code, delta) {
   }
   const c = byCode(code);
   if (!c) return;
-  if (isPlatformLine(code)) { if (delta > 0) addLine(code); return; }
+  if (isPlatformLine(code)) {
+    if (delta > 0) { addLine(code); return; }
+    /* كل منصة بند لوحده، فالناقص بيشيل آخر بند اتضاف من النوع ده (ومعاه تراجع) */
+    const added = state.lines.filter(l => !isPackageLine(l) && l.code === code);
+    if (added.length) removeLineWithUndo(added[added.length - 1].id);
+    return;
+  }
   const line = state.lines.find(l => l.code === code && !isPackageLine(l));
   if (!line) { if (delta > 0) addLine(code); return; }
   if (c.type === 'adspend' || c.single) { if (!line && delta > 0) addLine(code); return; }
@@ -3660,23 +3684,48 @@ const SB_KEY = 'sb_publishable_ZieAtSTxVefSDSuT0J4Zag_qFsem5t3';
 const SB_MAIL = '@majaal.app';
 const SESS_KEY = 'majaal-prices:sess:v2';
 const GATE_MSG_KEY = 'majaal-prices:gatemsg:v1';
-/* رسالة واضحة لمن يفتح اللينك جوه متصفح واتساب/فيسبوك اللي مش بيحفظ الجلسة */
-const STORAGE_MSG = 'المتصفح اللي فاتح منه اللينك مش بيحفظ الجلسة، وغالبًا لأنه متفتح جوه واتساب أو ماسنجر أو فيسبوك. افتح اللينك في Chrome أو Safari وسجّل دخول من هناك.';
+/* ملاحظة قصيرة (مش حاجز): الدخول شغال، بس الجلسة مش هتفضل محفوظة بعد قفل الصفحة */
+const STORAGE_NOTE = 'المتصفح مش بيحفظ بيانات الموقع (أو مساحته مليانة)، فالدخول شغال عادي بس الجلسة هتخلص أول ما تقفل الصفحة.';
+/* رسالة صادقة لما الجلسة تتحفظ وبعدين تضيع مع الريفريش */
+const SESSION_LOST_MSG = 'المتصفح مسح الجلسة بعد الدخول. جرّب تدخل تاني، ولو بتتكرر خلّي المتصفح يسمح بحفظ بيانات الموقع.';
 
 let SB_SESSION = null;
+/* التخزين مش مضمون في كل مكان: متصفح جوه واتساب أو ماسنجر أو فيسبوك، متصفح ممنوع من حفظ
+   بيانات المواقع (SecurityError)، أو تليفون مساحته مليانة (QuotaExceededError). في الحالات
+   دي بنكمل بجلسة في الذاكرة تعيش طول ما الصفحة مفتوحة، بدل ما نمنع الدخول خالص. */
+const MEM = { sess: null, seq: 0 };
+let STORAGE_OK = true;
+let MEM_ONLY = false;
+
+function lsRead(k) {
+  try { return localStorage.getItem(k); } catch (e) { STORAGE_OK = false; return null; }
+}
+function lsWrite(k, v) {
+  try { localStorage.setItem(k, v); STORAGE_OK = true; return true; }
+  catch (e) { STORAGE_OK = false; return false; }
+}
+function lsDrop(k) {
+  try { localStorage.removeItem(k); STORAGE_OK = true; return true; }
+  catch (e) { STORAGE_OK = false; return false; }
+}
 
 function sbLoadSession() {
-  try { SB_SESSION = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { SB_SESSION = null; }
+  const raw = lsRead(SESS_KEY);
+  if (raw) {
+    try { SB_SESSION = JSON.parse(raw); } catch (e) { SB_SESSION = null; }
+  } else {
+    /* ممكن الجلسة تكون في الذاكرة بس، في متصفح مش بيحفظ */
+    SB_SESSION = MEM.sess;
+    if (!STORAGE_OK) MEM_ONLY = true;
+  }
   return SB_SESSION;
 }
-let STORAGE_OK = true;
+
 function sbSaveSession(s) {
   SB_SESSION = s;
-  try {
-    if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SESS_KEY);
-    STORAGE_OK = true;
-  } catch (e) { STORAGE_OK = false; /* التخزين مش متاح */ }
+  MEM.sess = s;
+  if (s) { if (!lsWrite(SESS_KEY, JSON.stringify(s))) MEM_ONLY = true; }
+  else { lsDrop(SESS_KEY); }
 }
 
 async function sbAuthFetch(path, body, token) {
@@ -3777,6 +3826,17 @@ function hideGate() {
   const g = gateEl();
   if (g) g.hidden = true;
   document.body.classList.remove('gate-open');
+  /* رسالة قديمة ما تفضلش معلّقة على الفورم لو رجع ظهر تاني */
+  const err = document.getElementById('gateErr');
+  if (err) { err.textContent = ''; err.hidden = true; }
+}
+
+/* ملاحظة صغيرة تحت الفورم: مش بتمنع الدخول، بس بتقول الحقيقة عن الجلسة */
+function showNote(msg) {
+  const n = document.getElementById('gateNote');
+  if (!n) return;
+  n.textContent = msg || '';
+  n.hidden = !msg;
 }
 
 function gateBusy(on) {
@@ -3801,7 +3861,23 @@ function bindGate() {
          أحيانًا بتسمح بالكتابة وبعدين بتمسحها، وكانت النتيجة رجوع لشاشة الدخول من غير أي رسالة. */
       let saved = false;
       try { saved = !!localStorage.getItem(SESS_KEY); } catch (e2) { saved = false; }
-      if (!saved || !STORAGE_OK) { gateBusy(false); showGate(STORAGE_MSG); return; }
+      if (!saved || !STORAGE_OK || MEM_ONLY) {
+        /* المتصفح مش بيحفظ: منقفلش الباب في وش اللي بيبيع قدام العميل —
+           نكمل بجلسة في الذاكرة في نفس الصفحة، ومعاها ملاحظة قصيرة. */
+        MEM_ONLY = true;
+        gateBusy(false);
+        showNote(STORAGE_NOTE);
+        try {
+          await enterApp();
+          applyBrandLogo();
+          init();
+          toast(STORAGE_NOTE);
+        } catch (err2) {
+          const ge = document.getElementById('gateErr');
+          if (!ge || !ge.textContent) showGate('مش قادر أحمّل البيانات دلوقتي — جرّب تاني.');
+        }
+        return;
+      }
       location.replace(location.pathname + '?in=1');
     } catch (err) {
       gateBusy(false);
@@ -4041,15 +4117,24 @@ async function loadStateWithRetry() {
 async function bootSession() {
   sbLoadSession();
   if (!SB_SESSION) {
-    /* لسه راجعين من تسجيل دخول ومفيش جلسة؟ يبقى المتصفح مسحها: نقول السبب بدل شاشة فاضية */
+    /* لسه راجعين من تسجيل دخول ومفيش جلسة؟ يبقى المتصفح مسحها: نقول السبب بدل شاشة فاضية.
+       والرسالة لازم تقول اللي حصل فعلًا: التخزين مش متاح، ولا الجلسة كانت محفوظة وضاعت. */
     let cameFromLogin = false;
     try { cameFromLogin = /[?&]in=1/.test(location.search); } catch (e) { cameFromLogin = false; }
     let pending = '';
     try { pending = sessionStorage.getItem(GATE_MSG_KEY) || ''; sessionStorage.removeItem(GATE_MSG_KEY); } catch (e) { pending = ''; }
-    showGate(cameFromLogin ? STORAGE_MSG : pending);
+    /* رجعنا من دخول والجلسة مش موجودة: المرة الجاية منعملش ريفريش، نكمل في الذاكرة */
+    if (cameFromLogin) MEM_ONLY = true;
+    if (!STORAGE_OK) showNote(STORAGE_NOTE);
+    showGate(pending || (cameFromLogin && STORAGE_OK ? SESSION_LOST_MSG : ''));
     if (cameFromLogin) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     throw new Error('no_session');
   }
+  await enterApp();
+}
+
+/* بعد ما الجلسة تبقى موجودة: البروفايل، الدور، البيانات، وبعدها البوابة تتقفل */
+async function enterApp() {
   let prof;
   try {
     prof = await sbRest('GET', 'mj_profiles?select=username,display_name,role&user_id=eq.' + SB_SESSION.user_id);
@@ -4126,7 +4211,7 @@ function doLogout() {
     Object.keys(sessionStorage).forEach(k => { if (k.indexOf('majaal-prices:sess') === 0) sessionStorage.removeItem(k); });
   } catch (e) { /* التخزين مش متاح */ }
   let done = false;
-  const finish = () => { if (done) return; done = true; location.reload(); };
+  const finish = () => { if (done) return; done = true; location.replace(location.pathname); };
   if (t) {
     /* إلغاء الجلسة على السيرفر كمان، وبعدها ريفريش على أي حال */
     fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t } }).then(finish).catch(finish);
