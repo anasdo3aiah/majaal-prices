@@ -698,10 +698,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .btn--admin{background:#f4d58d!important;border-color:#e8c56a!important;color:#0b1f33!important;font-weight:800!important}
 @media (max-width:470px){
   .appbar .brand{display:none!important}
-  #btnShare .lbl-share{display:none}
-  #btnShare{padding:0 10px}
-  #btnPrint{padding:0 9px}
-  .btn--pdf{padding:0 9px}
+  #btnNewTop{padding:0 10px}
   .btn--admin{padding:0 8px!important;font-size:12.5px!important}
   .appbar{padding-inline:10px!important}
   .appbar__actions{gap:6px!important}
@@ -709,7 +706,6 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .brand__text{display:none!important}
 }
 /* على الشاشات الضيقة جدًا: مسافات أضيق عشان زراير الشريط تدخل كلها */
-@media (max-width:340px){#btnPrint{display:none}}
 @media (max-width:380px){
   .appbar{padding-inline:6px!important}
   .appbar__actions{gap:4px!important}
@@ -813,7 +809,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v54</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v55</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -825,17 +821,9 @@ body.gate-open{overflow:hidden}
       <span class="count-pill" id="savedCount" hidden>0</span>
     </button>
     <button class="btn btn--ghost btn--sm" id="btnSave" type="button">حفظ</button>
-    <button class="btn btn--ghost btn--sm btn--share" id="btnShare" type="button" aria-label="شير">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-      <span class="lbl-share">شير</span>
-    </button>
-    <button class="btn btn--ghost btn--sm" id="btnPrint" type="button">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-      <span class="lbl-full">طباعة</span><span class="lbl-short">طباعة</span>
-    </button>
-    <button class="btn btn--primary btn--sm btn--pdf" id="btnPdf" type="button" aria-label="تحميل العرض PDF">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
-      <span>PDF</span>
+    <button class="btn btn--primary btn--sm" id="btnNewTop" type="button">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>عرض جديد</span>
     </button>
   </div>
 </header>
@@ -856,7 +844,6 @@ body.gate-open{overflow:hidden}
           <span class="card__note" id="catNote">قائمة مجال المعتمدة</span>
           <span class="card__note" id="linesNote"></span>
           <button class="card__btn" type="button" id="btnRestore" hidden>استرجاع آخر بند</button>
-          <button class="card__btn" type="button" id="btnNewQuote">+ عرض جديد</button>
         </div>
       </div>
       <div class="card__body">
@@ -958,7 +945,10 @@ body.gate-open{overflow:hidden}
         <button type="button" id="zoomIn" aria-label="تكبير">+</button>
       </div>
       <div class="preview__acts">
-        <button class="btn btn--soft btn--sm" type="button" id="btnNewFromPreview">+ عرض جديد</button>
+        <button class="btn btn--soft btn--sm" type="button" id="btnShare2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>شير</span>
+        </button>
         <button class="btn btn--soft btn--sm" type="button" id="btnPrint2">طباعة</button>
         <button class="btn btn--primary btn--sm" type="button" id="btnPdf2">تحميل PDF</button>
       </div>
@@ -981,7 +971,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v54</span>
+    <span class="drawer__ver" id="buildVer">v55</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1092,7 +1082,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v54</span>
+      <span class="gate__ver">v55</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1103,7 +1093,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v54</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v55</span></div>
   </form>
 </div>
 
@@ -1127,7 +1117,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v54';
+const BUILD_ID = 'v55';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3288,7 +3278,7 @@ async function shareApp() {
   }
 }
 
-$('#btnShare').addEventListener('click', shareApp);
+$('#btnShare2').addEventListener('click', shareApp);
 
 /* ============================================================================
    الطباعة
@@ -3308,7 +3298,6 @@ window.addEventListener('afterprint', () => {
   printing = false;
   if (pendingReload) { pendingReload = false; location.reload(); }
 });
-$('#btnPrint').addEventListener('click', doPrint);
 
 /* ============================================================================
    تحميل العرض PDF
@@ -3475,7 +3464,10 @@ function pdfBreakPlan(sheet) {
 
 function pdfFileName() {
   const base = [state.no || 'عرض سعر', state.client || state.company || ''].filter(Boolean).join(' - ');
-  return (base.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || 'quote') + '.pdf';
+  /* لغة العرض على اسم الملف: -AR للعربي و-EN للإنجليزي */
+  const lang = isEN() ? 'EN' : 'AR';
+  const name = base.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || 'quote';
+  return name + '-' + lang + '.pdf';
 }
 
 let pdfBusy = false;
@@ -3549,10 +3541,9 @@ async function downloadPdf() {
   }
 }
 
-$('#btnPdf').addEventListener('click', downloadPdf);
 $('#btnPdf2').addEventListener('click', downloadPdf);
+$('#btnNewTop').addEventListener('click', startNewQuote);
 $('#btnPrint2').addEventListener('click', doPrint);
-$('#btnNewFromPreview').addEventListener('click', startNewQuote);
 /* ============================================================================
    خطوة «طلّع العرض»: بيانات العميل بعد ما الرقم يخلص
    ============================================================================ */
@@ -3745,7 +3736,6 @@ async function startNewQuote() {
   newQuote();
 }
 
-$('#btnNewQuote').addEventListener('click', startNewQuote);
 $('#btnRestore').addEventListener('click', undoRemove);
 $('#undoBtn').addEventListener('click', undoRemove);
 
