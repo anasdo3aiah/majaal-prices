@@ -513,6 +513,34 @@ body.show-preview .preview{display:block}
 .pdfdoc .pdfsheet--mobile .div-head__name{font-size:13pt}
 .pdfdoc .pdfsheet--mobile .item__name{font-size:11pt}
 .pdfdoc .pdfsheet--mobile .item__scope{font-size:9.2pt}
+/* مقاس الموبايل: عرض 78mm بس، فالبند بيتحول لعمود واحد والهيدر بيتكوّم فوق بعضه */
+.pdfdoc .pdfsheet--mobile .doc-head{flex-direction:column;align-items:stretch;gap:2.5mm}
+.pdfdoc .pdfsheet--mobile .doc-brand{width:100%}
+.pdfdoc .pdfsheet--mobile .doc-brand__latin{white-space:nowrap;font-size:9pt}
+.pdfdoc .pdfsheet--mobile .doc-brand__title{font-size:13pt;white-space:nowrap}
+.pdfdoc .pdfsheet--mobile .doc-meta{width:100%}
+.pdfdoc .pdfsheet--mobile .doc-meta__rows{grid-template-columns:auto 1fr;font-size:8.5pt}
+.pdfdoc .pdfsheet--mobile .doc-client{flex-direction:column;gap:2mm}
+.pdfdoc .pdfsheet--mobile .item{grid-template-columns:1fr;direction:rtl}
+.pdfdoc .pdfsheet--mobile .item__side{grid-column:1;grid-row:1;text-align:right}
+.pdfdoc .pdfsheet--mobile .item__main{grid-column:1;grid-row:2}
+.pdfdoc .pdfsheet--mobile .item__scope-list--2col{column-count:1}
+.pdfdoc .pdfsheet--mobile .brk{margin-inline-start:0}
+.pdfdoc .pdfsheet--mobile .div-head{gap:1.5mm}
+.pdfdoc .pdfsheet--mobile .div-head__count{font-size:8pt}
+.pdfdoc .pdfsheet--mobile .doc-totals__box{width:100%}
+.pdfdoc .pdfsheet--mobile .tot-row__label{font-size:9pt}
+.pdfdoc .pdfsheet--mobile .tot-row--grand .tot-row__label{white-space:nowrap}
+body.print-mobile .sheet .doc-head{flex-direction:column;align-items:stretch;gap:2.5mm}
+body.print-mobile .sheet .doc-brand__latin,body.print-mobile .sheet .doc-brand__title{white-space:nowrap}
+body.print-mobile .sheet .doc-client{flex-direction:column;gap:2mm}
+body.print-mobile .sheet .item{grid-template-columns:1fr;direction:rtl}
+body.print-mobile .sheet .item__side{grid-column:1;grid-row:1;text-align:right}
+body.print-mobile .sheet .item__main{grid-column:1;grid-row:2}
+body.print-mobile .sheet .item__scope-list--2col{column-count:1}
+body.print-mobile .sheet .brk{margin-inline-start:0}
+body.print-mobile .sheet .doc-totals__box{width:100%}
+body.print-mobile .sheet .tot-row--grand .tot-row__label{white-space:nowrap}
 .pdfdoc .doc-client{margin-top:3mm}
 .pdfdoc .div-block{margin-top:2.6mm}
 .pdfdoc .doc-totals{margin-top:3mm}
@@ -849,7 +877,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v73</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v74</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1016,7 +1044,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v73</span>
+    <span class="drawer__ver" id="buildVer">v74</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1127,7 +1155,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v73</span>
+      <span class="gate__ver">v74</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1138,7 +1166,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v73</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v74</span></div>
   </form>
 </div>
 
@@ -1162,7 +1190,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v73';
+const BUILD_ID = 'v74';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
