@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v88</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v89</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v88</span>
+    <span class="drawer__ver" id="buildVer">v89</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v88</span>
+      <span class="gate__ver">v89</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v88</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v89</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v88';
+const BUILD_ID = 'v89';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3817,7 +3817,7 @@ async function makeQuotePdf() {
        المتصفح نفسه، فمفيش زحف بين تخطيط الصفحة والكانفس اللي بيقطع البنود نصين */
     for (let i = 0; i < plan.length; i++) {
       const y0 = plan[i][0];
-      const hCss = Math.min(pageHpx, Math.max(1, totalH - y0));
+      const hCss = Math.max(1, Math.min(pageHpx, plan[i][1] - y0));
       const wrap = document.createElement('div');
       wrap.style.cssText = 'position:relative;overflow:hidden;background:#fff;' +
         'width:' + cw + 'px;height:' + Math.ceil(hCss) + 'px;';
