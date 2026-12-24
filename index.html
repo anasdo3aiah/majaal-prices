@@ -654,8 +654,8 @@ body.show-preview .preview{display:block}
 .empty__actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .empty__actions .btn{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
 .undo-bar{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;display:flex;justify-content:center;padding:0 12px;pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .18s,transform .18s}
-.undo-bar.is-open{opacity:1;transform:none;pointer-events:auto}
-.undo-bar__inner{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 34px rgba(11,31,51,.34);max-width:480px;width:100%}
+.undo-bar.is-open{opacity:1;transform:none}
+.undo-bar__inner{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 34px rgba(11,31,51,.34);max-width:480px;width:100%;pointer-events:auto}
 .undo-bar__txt{flex:1;min-width:0;font-family:var(--f-disp);font-size:13px;font-weight:600;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo-bar__btn{flex:none;border:0;border-radius:10px;background:var(--gold-2);color:#231803;font-family:var(--f-disp);font-size:13.5px;font-weight:700;min-height:42px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
 @media (max-width:1079px){.undo-bar{bottom:calc(76px + env(safe-area-inset-bottom))}}
@@ -848,7 +848,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v66</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v68</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1015,7 +1015,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v66</span>
+    <span class="drawer__ver" id="buildVer">v68</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1126,7 +1126,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v66</span>
+      <span class="gate__ver">v68</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1137,7 +1137,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v66</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v68</span></div>
   </form>
 </div>
 
@@ -1161,7 +1161,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v66';
+const BUILD_ID = 'v68';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3017,7 +3017,41 @@ function showUndoBar(text) {
   if (tst) tst.classList.remove('is-open');
   bar.classList.add('is-open');
   clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => bar.classList.remove('is-open'), 12000);
+  undoTimer = setTimeout(hideUndoBar, 5000);
+  /* الزر بس هو اللي بيعمل تراجع — أي لمسة على الشريط أو برّه بتقفله */
+  if (!bar._outsideTap) {
+    bar._outsideTap = (ev) => {
+      const t = ev.target;
+      if (t && t.closest && t.closest('.undo-bar__btn')) return;
+      hideUndoBar();
+    };
+    document.addEventListener('pointerdown', bar._outsideTap, true);
+    /* سحب جانبي بالإصبع يقفلها كمان */
+    let sx = null;
+    bar._swipe = {
+      down: (ev) => { const p = ev.touches ? ev.touches[0] : ev; sx = p.clientX; },
+      move: (ev) => {
+        if (sx === null) return;
+        const p = ev.touches ? ev.touches[0] : ev;
+        if (Math.abs(p.clientX - sx) > 24) { sx = null; hideUndoBar(); }
+      },
+      up: () => { sx = null; }
+    };
+    bar.addEventListener('touchstart', bar._swipe.down, { passive: true });
+    bar.addEventListener('touchmove', bar._swipe.move, { passive: true });
+    bar.addEventListener('touchend', bar._swipe.up, { passive: true });
+    bar.addEventListener('pointerdown', bar._swipe.down);
+    bar.addEventListener('pointermove', bar._swipe.move);
+    bar.addEventListener('pointerup', bar._swipe.up);
+  }
+}
+
+function hideUndoBar() {
+  const bar = $('#undoBar');
+  clearTimeout(undoTimer);
+  if (!bar) return;
+  bar.classList.remove('is-open');
+  if (bar._outsideTap) { document.removeEventListener('pointerdown', bar._outsideTap, true); bar._outsideTap = null; }
 }
 
 function undoRemove() {
@@ -3027,8 +3061,7 @@ function undoRemove() {
   items.slice().sort((a, b) => a.idx - b.idx).forEach(it => {
     state.lines.splice(Math.min(it.idx, state.lines.length), 0, it.line);
   });
-  clearTimeout(undoTimer);
-  $('#undoBar').classList.remove('is-open');
+  hideUndoBar();
   afterLinesChange();
   toast('رجّع البند للعرض');
 }
