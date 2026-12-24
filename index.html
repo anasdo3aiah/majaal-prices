@@ -582,6 +582,15 @@ body.show-preview .preview{display:block}
 .cat-group::after{content:"";flex:1;height:1px;background:var(--line-2);order:2}
 .cat-group__n{order:1;font-size:10px;font-weight:700;color:var(--muted);background:#eef1f5;
   border-radius:999px;padding:1px 7px}
+/* ===== قائمة واحدة: البند وتحته بنوده في نفس القائمة ===== */
+.cat-unit{border-bottom:1px solid var(--line)}
+.cat-unit .cat{border-bottom:0;padding:11px 0}
+.cat-unit.is-added{background:#f8fcf9;border:1px solid #d6ebde;border-radius:12px;padding:2px 9px 8px;margin:6px 0;border-bottom-color:transparent}
+.cat-unit.is-added .cat.is-added{background:transparent;box-shadow:none;padding:11px 0 6px;border-radius:0}
+.cat-unit .line{margin:2px 0 10px}
+.cat-unit .cat--pkg{border:0}
+.cat-group__sum{margin-inline-start:auto;font-family:var(--f-body);font-size:11.5px;font-weight:800;color:#1f7a4d;
+  background:#eef7f1;border:1px solid #cfe4d9;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
 
 /* ===== إضافات: الكمية ظاهرة على كل بند + الحذف من − + تراجع + عرض جديد ===== */
 .line__nmrow{display:flex;align-items:flex-start;gap:8px}
@@ -804,7 +813,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v53</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v54</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -843,7 +852,12 @@ body.gate-open{overflow:hidden}
     <section class="card">
       <div class="card__head">
         <h2 class="card__title">كتالوج الخدمات</h2>
-        <span class="card__note" id="catNote">قائمة مجال المعتمدة</span>
+        <div class="card__tools">
+          <span class="card__note" id="catNote">قائمة مجال المعتمدة</span>
+          <span class="card__note" id="linesNote"></span>
+          <button class="card__btn" type="button" id="btnRestore" hidden>استرجاع آخر بند</button>
+          <button class="card__btn" type="button" id="btnNewQuote">+ عرض جديد</button>
+        </div>
       </div>
       <div class="card__body">
         <div class="tabs" id="tabs" role="tablist" aria-label="الأقسام"></div>
@@ -853,19 +867,6 @@ body.gate-open{overflow:hidden}
         </div>
         <div id="catalogue"></div>
       </div>
-    </section>
-
-    <!-- البنود -->
-    <section class="card">
-      <div class="card__head">
-        <h2 class="card__title">بنود العرض</h2>
-        <div class="card__tools">
-          <span class="card__note" id="linesNote"></span>
-          <button class="card__btn" type="button" id="btnRestore" hidden>استرجاع آخر بند</button>
-          <button class="card__btn" type="button" id="btnNewQuote">+ عرض جديد</button>
-        </div>
-      </div>
-      <div class="card__body" id="linesBody"></div>
     </section>
 
     <!-- الإجمالي -->
@@ -980,7 +981,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v53</span>
+    <span class="drawer__ver" id="buildVer">v54</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1091,7 +1092,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v53</span>
+      <span class="gate__ver">v54</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1102,7 +1103,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v53</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v54</span></div>
   </form>
 </div>
 
@@ -1126,7 +1127,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v53';
+const BUILD_ID = 'v54';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1150,8 +1151,17 @@ const AD_UPLIFT_RATE = AD_TAX_RATE + AD_ADMIN_RATE;   // 20%
 const CAMPAIGN_DAYS = { 'MB-001': 10, 'MB-002': 10, 'SM-010': 30, 'SM-011': 30 };
 /* بنود الحملات: مدة ثابتة وأتعاب بقاعدة — مش سعر مفتوح */
 const isCampaignItem = code => !!CAMPAIGN_DAYS[code];
-/* سعر اليوم في حملة الـ10 أيام: 350 — والأتعاب = 350 × عدد الأيام. الشهري 8,000 ثابت */
+/* أتعاب الحملة (أنس، ٢٤ ديسمبر): ٢,٥٠٠ لحد ٧ أيام، وبعد كده ٣٥٠ لكل يوم زيادة، بحد أقصى ٢٢ يوم.
+   ٧ = ٢,٥٠٠ / ١٠ = ٣,٥٥٠ / ٢٢ = ٧,٧٥٠. الشهري 8,000 ثابت وبيستثني الحملة. */
+const CAMPAIGN_MIN_DAYS = 7;
+const CAMPAIGN_MIN_FEE = 2500;
 const CAMPAIGN_RATE = { 'MB-001': 350, 'MB-002': 350 };
+function campaignFee(days) {
+  const d = Number(days) || 0;
+  if (d <= 0) return 0;
+  const dd = Math.min(MAX_CAMPAIGN_DAYS, Math.max(CAMPAIGN_MIN_DAYS, d));
+  return CAMPAIGN_MIN_FEE + (dd - CAMPAIGN_MIN_DAYS) * 350;
+}
 const isRateCampaign = code => !!CAMPAIGN_RATE[code];
 const MB_THRESHOLD = 20000;   // حد قاعدة Media Buying
 const MB_FEE_RATE = 0.20;     // نسبة الأتعاب فوق الحد
@@ -1250,12 +1260,20 @@ const isPackageLine = l => l.type === 'package';
    الأربعة في الداتابيز بنفس خانة order، فكان ترتيبهم بيتحدد بحاجة مش مضمونة، وبيطلع
    مختلف عن اللي أنس عايزه. الترتيب ده محلي في الصفحة ومش بيغيّر أي حاجة في الداتابيز. */
 const ADS_ORDER = ['MB-001', 'SM-010', 'MB-002', 'SM-011', 'GA-001'];
+/* ترتيب التصوير: أنس طلب إن يوم التصوير بالكاميرا (١٨) ياخد مكان ١٧ (إضافة ريل).
+   زي ترتيب الإعلانات: محلي في الصفحة، والداتابيز ما اتلمستش. */
+const PHOTO_ORDER = ['PH-001', 'PH-002', 'PH-004', 'PH-003'];
+const photoRank = code => { const i = PHOTO_ORDER.indexOf(code); return i < 0 ? PHOTO_ORDER.length : i; };
 const adsRank = code => { const i = ADS_ORDER.indexOf(code); return i < 0 ? ADS_ORDER.length : i; };
 
 /* ترتيب الكتالوج المعتمد (خانة order) — نفس الترتيب في الشاشة وفي الورق */
 function catOrder(line) {
   if (isPackageLine(line)) return 9999;
   const c = byCode(line.code);
+  /* بنود الإدارة بترتيب المسار، مش بترتيب الداتابيز */
+  if (c && c.group === MGMT_GROUP) return 400 + mgmtRank(c.code);
+  /* التصوير: الكاميرا قبل إضافة الريل (ترتيب محلي) */
+  if (c && c.group === 'التصوير') return 1000 + photoRank(c.code);
   const o = c && Number.isFinite(Number(c.order)) ? Number(c.order) : 999;
   return o * 100 + (c ? adsRank(c.code) : 0);
 }
@@ -1266,18 +1284,64 @@ function sortedLines(list) {
 /* قواعد بند الإدارة: ميتا أو منصة واحدة — واحدة بس، وإضافة ميتا تحتاج منصة واحدة */
 const MGMT_META = 'SM-001', MGMT_ONE = 'SM-005', MGMT_ADD = 'SM-002', MGMT_ADD_META = 'SM-006';
 const MGMT_OWN_OTHER = 'SM-007', MGMT_OWN_META = 'SM-008';
-/* إدارة الإعلانات: حملة 10 أيام (MB-001) أو إدارة شهرية (SM-010) — واحدة بس */
+
+/* ===== مسارات الإدارة (أنس، ٢٤ ديسمبر) =====
+   الإدارة مش سبع بنود في لستة واحدة. المسار الأول: إدارة ميتا ٣٠٠٠ وبعدها إدارة منصة ١٠٠٠.
+   المسار الثاني: إدارة منصة ٢٥٠٠ وبعدها إدارة ميتا ١٥٠٠ وبعدها إدارة منصة ١٠٠٠.
+   والرد على الرسائل ومتابعة الصفحة آخر بند في القسم.
+   «إدارة بمحتوى مختلف» مابقاش بند لوحده: الزيادة على البند الأساسي هي المحتوى المختلف.
+   وبنود SM-007 وSM-008 اتخفت من الشاشة بس — لسه في الداتابيز زي ما هي. */
+const MGMT_GROUP = 'الإدارة';
+const MGMT_LAST = 'SM-009';
+const MGMT_HIDDEN = [MGMT_OWN_OTHER, MGMT_OWN_META];
+const MGMT_MAX_TRACKS = 4;
+const isMgmtBase = code => code === MGMT_META || code === MGMT_ONE;
+function mgmtPath() {
+  if (lineByCode(MGMT_META)) return 'A';
+  if (lineByCode(MGMT_ONE)) return 'B';
+  return '';
+}
+/* ترتيب بنود الإدارة على الشاشة وفي الورق: المسار اللي اتفتح، وبعده المتابعة */
+function mgmtOrder() {
+  const p = mgmtPath();
+  /* المسار التاني بيفضل ظاهر وهو مقفول، عشان السيلز يشوف إن في مسار تاني بس «مش مع بعض» */
+  if (p === 'A') return [MGMT_META, MGMT_ADD, MGMT_ONE, MGMT_LAST];
+  if (p === 'B') return [MGMT_ONE, MGMT_ADD_META, MGMT_ADD, MGMT_META, MGMT_LAST];
+  return [MGMT_META, MGMT_ONE, MGMT_LAST];
+}
+const mgmtRank = code => { const i = mgmtOrder().indexOf(code); return i < 0 ? 99 : i; };
+function mgmtLabel(code) {
+  if (code === MGMT_LAST) return 'متابعة الصفحة';
+  if (code === MGMT_ONE || code === MGMT_ADD_META) return 'المسار الثاني';
+  if (code === MGMT_META) return 'المسار الأول';
+  /* إضافة المنصة بتتبع المسار المفتوح */
+  return mgmtPath() === 'B' ? 'المسار الثاني' : 'المسار الأول';
+}
+/* إدارة الإعلانات: إدارة حملة إعلانية (MB-001) أو إدارة شهرية (SM-010) — واحدة بس.
+   كل بند بيفتح سطر لوحده بمنصته وأيامه ومصروفه، وأيام الحملة من ٧ لـ ٢٢. */
 const ADS_CAMPAIGN = 'MB-001', ADS_MONTHLY = 'SM-010';
 /* نفس الاتنين لكن لمنصة إضافية: بيظهروا بعد ما يختار «إدارة منصة إضافية» (SM-002) */
 const ADS_CAMPAIGN_X = 'MB-002', ADS_MONTHLY_X = 'SM-011', EXTRA_PLATFORM = 'SM-002';
 const EXTRA_ONLY = [ADS_CAMPAIGN_X, ADS_MONTHLY_X];
+/* المصروف الإعلاني بقى جوه بند الحملة وبند الشهري — مفيش بند منفصل.
+   AD-001 وMB-002 وSM-011 مخفيين من الشاشة بس، وصفوفهم في الداتابيز زي ما هي. */
+const ADS_HIDDEN = ['AD-001', ADS_CAMPAIGN_X, ADS_MONTHLY_X];
 const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
 /* بنود المنصة الإضافية: كل بند بياخد اسم منصة، وكل منصة بتبقى بند لوحده */
-const PLATFORM_CODES = [MGMT_ADD, ADS_CAMPAIGN_X, ADS_MONTHLY_X, 'SM-004', 'SM-007'];
+const PLATFORM_CODES = [MGMT_ADD, 'SM-004', MGMT_OWN_OTHER, ADS_CAMPAIGN, ADS_MONTHLY];
 const isPlatformLine = code => PLATFORM_CODES.indexOf(code) >= 0;
 const extraPlatformReady = () => !!lineByCode(EXTRA_PLATFORM);
 /* البنود اللي بتظهر في الكتالوج دلوقتي */
-const visibleCatalogue = () => CATALOGUE.filter(c => !isExtraOnly(c.code) || extraPlatformReady());
+const visibleCatalogue = () => CATALOGUE.filter(c => {
+  /* بنود «إدارة بمحتوى مختلف» القديمة: مخفية من الشاشة، موجودة في الداتابيز */
+  if (MGMT_HIDDEN.indexOf(c.code) >= 0) return false;
+  /* بند المصروف الإعلاني المنفصل وبنود «على منصة إضافية»: مخفية */
+  if (ADS_HIDDEN.indexOf(c.code) >= 0) return false;
+  /* إضافة منصة بتظهر بعد ما يبدأ أي مسار، وإضافة ميتا بعد مسار إدارة منصة بس */
+  if (c.code === MGMT_ADD && !mgmtPath()) return false;
+  if (c.code === MGMT_ADD_META && mgmtPath() !== 'B') return false;
+  return !isExtraOnly(c.code) || extraPlatformReady();
+});
 
 function lineByCode(code) { return state.lines.find(l => l.code === code && !isPackageLine(l)); }
 
@@ -1286,14 +1350,16 @@ function addBlockedReason(code) {
   const hasOne = !!lineByCode(MGMT_ONE);
   if (code === MGMT_META && hasOne) return 'مش مع بعض — واحدة بس';
   if (code === MGMT_ONE && hasMeta) return 'مش مع بعض — واحدة بس';
+  /* مسار واحد بس في العرض: إدارة ميتا أو إدارة منصة، مش الاتنين */
+  if (code === MGMT_ADD && !hasMeta && !hasOne) return 'ابدأ المسار الأول: إدارة ميتا أو إدارة منصة';
   if (code === ADS_CAMPAIGN) {
     if (lineByCode(ADS_MONTHLY)) return 'مش مع الإدارة الشهرية';
     if (packageHasCode(ADS_MONTHLY)) return 'الباقة فيها الإدارة الشهرية';
   }
-  if (code === ADS_MONTHLY && lineByCode(ADS_CAMPAIGN)) return 'مش مع حملة الـ10 أيام';
+  if (code === ADS_MONTHLY && lineByCode(ADS_CAMPAIGN)) return 'مش مع إدارة الحملة الإعلانية';
   if (isExtraOnly(code) && !extraPlatformReady()) return 'محتاج إدارة منصة إضافية الأول';
   if (code === ADS_CAMPAIGN_X && lineByCode(ADS_MONTHLY_X)) return 'مش مع الإدارة الشهرية';
-  if (code === ADS_MONTHLY_X && lineByCode(ADS_CAMPAIGN_X)) return 'مش مع حملة الـ10 أيام';
+  if (code === ADS_MONTHLY_X && lineByCode(ADS_CAMPAIGN_X)) return 'مش مع إدارة الحملة الإعلانية';
   if (code === MGMT_ADD_META || code === MGMT_OWN_META) {
     if (hasMeta) return 'ميتا متدارة بالفعل';
     if (!hasOne) return 'محتاج إدارة منصة واحدة الأول';
@@ -1360,9 +1426,10 @@ function campaignDays() {
 
 /* عدد أيام المصروف الإعلاني هو مصدر المدة: بيتحدد من الحملة لو لسه فاضي، وصاحبه بيعدّله */
 function syncAdDays() {
-  const auto = campaignDays();
+  /* كل بند حملة بقى له أيامه هو ومصروفه هو، فمفيش مزامنة من بند تاني.
+     سايبينها عشان النداءات القديمة، وبتخدم بنود AD-001 في العروض القديمة بس. */
   state.lines.forEach(l => {
-    if (l.type === 'adspend' && !(Number(l.days) > 0)) l.days = auto;
+    if (l.type === 'adspend' && !(Number(l.days) > 0)) l.days = CAMPAIGN_MIN_DAYS;
   });
 }
 
@@ -1399,20 +1466,24 @@ function lineMath(line) {
     };
   }
   if (line.type === 'media' || isCampaignItem(line.code)) {
-    /* أتعاب الحملة ثابتة من الكتالوج: السعر لحد المدة الأساسية + 300 لكل يوم زيادة */
+    /* بند الحملة وبند الشهري، كل واحد فيهم مستقل: أيامه هو ومصروفه هو.
+       الحملة: ٢,٥٠٠ لحد ٧ أيام + ٣٥٠ لكل يوم زيادة (حد أقصى ٢٢).
+       الشهري: 8,000 ثابت ومدة ٣٠ يوم. وفوق الأتعاب مصروفه اليومي × الأيام + 20%. */
     const cat = byCode(line.code);
     const base = Math.max(0, Number(cat ? cat.price : 3500) || 0);
-    const baseDays = CAMPAIGN_DAYS[line.code] || 10;
-    const days = spendDays(line.code) || baseDays;
     const rate = CAMPAIGN_RATE[line.code] || 0;
-    /* الشهر الكامل بياخد سعر الإدارة الشهرية من الكتالوج، مش 350 × 30.
-       أقل من شهر: 350 × الأيام زي ما هو. */
-    const total = rate ? rate * days : base;
+    const monthly = !rate;
+    const rawDays = Number(line.days) || 0;
+    const days = monthly ? 30 : (rawDays > 0 ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(CAMPAIGN_MIN_DAYS, rawDays)) : 0);
+    const fee = rate ? campaignFee(days) : base;
+    const daily = Math.max(0, Number(line.daily) || 0);
+    const net = daily * days;
+    const uplift = net * AD_UPLIFT_RATE;
     return {
-      kind: 'media', qty: 1, base, baseDays, days, rate,
-      extraDays: Math.max(0, days - baseDays), extra: Math.max(0, total - base),
-      perCampaign: base, budget: 0, rule: 'campaign',
-      total, overridden: false
+      kind: 'media', qty: 1, base, days, rate, monthly, daily, fee, net,
+      tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE, uplift,
+      spend: net + uplift, total: fee + net + uplift,
+      overridden: false
     };
   }
   if (line.type === 'package') {
@@ -1463,8 +1534,8 @@ function discountBase() {
   for (const line of state.lines) {
     if (isDiscountExcluded(line)) continue;
     const m = lineMath(line);
-    /* في بند جوجل: الأتعاب بس هي اللي تدخل في وعاء الخصم، مصروف جوجل لأ — زي AD-001 */
-    base += (m.kind === 'google') ? m.fee : m.total;
+    /* في بند الحملة/الشهري/جوجل: الأتعاب بس هي اللي تدخل في وعاء الخصم، المصروف لأ */
+    base += (m.kind === 'google' || m.kind === 'media') ? m.fee : m.total;
   }
   return base;
 }
@@ -1494,6 +1565,10 @@ function totals() {
     const div = divisionOf(line);
     byDiv.set(div, (byDiv.get(div) || 0) + m.total);
     if (m.kind === 'adspend') { adTotal += m.total; adNet += m.net; adUplift += m.uplift; }
+    else if (m.kind === 'media') {
+      /* المصروف جوه بند الحملة/الشهري: مصروف إعلاني، والأتعاب خدمة */
+      adTotal += m.spend; adNet += m.net; adUplift += m.uplift; services += m.fee;
+    }
     else if (m.kind === 'google') {
       /* أتعاب جوجل أتعاب، ومصروف جوجل بيتحسب لوحده في الإجمالي */
       gSpend += m.spend; gSpendNet += m.net; gSpendUplift += m.uplift; services += m.fee;
@@ -1672,6 +1747,8 @@ function syncCatCtl(code) {
 }
 
 function catRow(c, num) {
+  /* بند الحملة من غير رقم أيام ثابت في الوحدة — الأيام بتتحدد في البند نفسه */
+  const unitTxt = isRateCampaign(c.code) ? 'حملة' : c.unit;
   const typeChip = c.type === 'adspend'
     ? '<span class="chip chip--ad">مصروف إعلاني — مش أتعاب</span>'
     : ((c.type === 'media' || c.code === GA_ADS) ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
@@ -1685,7 +1762,7 @@ function catRow(c, num) {
         <div class="cat__name">${num == null ? '' : `<span class="cat__num">${num}</span>`}${esc(c.name)}</div>
         <div class="cat__chips">
           <span class="chip line__code">${esc(c.code)}</span>
-          <span class="chip">${esc(c.unit)}</span>
+          <span class="chip">${esc(unitTxt)}</span>
           ${typeChip}${addedChip}
         </div>
       </div>
@@ -1703,10 +1780,13 @@ function renderCatalogue() {
   const rows = visibleCatalogue()
     .filter(c => (ui.division === 'الكل' || c.division === ui.division) && matches(c, q))
     .map((c, i) => ({ c, i }))
-    .sort((x, y) => (Number(x.c.order) || 999) - (Number(y.c.order) || 999) || adsRank(x.c.code) - adsRank(y.c.code) || x.i - y.i)
-    .map(o => o.c);
+    .sort((x, y) => catOrder({ code: x.c.code, type: x.c.type }) - catOrder({ code: y.c.code, type: y.c.type }) || x.i - y.i)
+    /* بنود الإدارة بتتقسم على مسارين: عنوان المسار بيطلع من المسار المفتوح */
+    .map(o => (o.c.group === MGMT_GROUP ? Object.assign({}, o.c, { subgroup: mgmtLabel(o.c.code), grpEn: '' }) : o.c));
 
+  const pkgLines = state.lines.filter(isPackageLine);
   const pkgCard = showPkg ? `
+    <div class="cat-unit${pkgLines.length ? ' is-added' : ''}" data-unit="${esc(PACKAGE.code)}">
     <div class="cat cat--pkg" style="background:#fbf7ee;border:1px solid #ecdcbb;border-radius:12px;padding:12px;margin-top:10px;margin-bottom:6px">
       <div class="cat__main">
         <div class="cat__name">${esc(PACKAGE.name)}</div>
@@ -1719,12 +1799,9 @@ function renderCatalogue() {
         <div class="cat__price">${fmtNum(PACKAGE.price)}<small>ج.م / شهريًا</small></div>
         <span class="cat__ctl" data-catctl="${esc(PACKAGE.code)}">${catCtl(PACKAGE)}</span>
       </div>
+    </div>
+    ${pkgLines.map(lineRow).join('')}
     </div>` : '';
-
-  if (!rows.length) {
-    box.innerHTML = `<div class="empty"><strong>مفيش بنود في القسم ده</strong></div>` + pkgCard;
-    return;
-  }
 
   const byGroup = new Map();
   let catSeq = 0;
@@ -1744,51 +1821,64 @@ function renderCatalogue() {
         out += `<div class="cat-sub">${esc(grpLabel(c.subgroup, c))}</div>`;
         lastSub = c.subgroup;
       }
-      out += catRow(c, ++catSeq);
+      out += catUnit(c, ++catSeq);
     }
     return out;
   };
-  const list = groupOrder.map(g => `
-    <div class="cat-group">${esc(g)}<span class="cat-group__n">${byGroup.get(g).length} بنود</span></div>
-    ${rowsWithSubs(byGroup.get(g))}`).join('');
+  const list = groupOrder.map(g => {
+    const arr = byGroup.get(g);
+    const sum = arr.reduce((s, c) => s + linesTotalFor(c.code), 0);
+    const hasLines = arr.some(c => linesForCode(c.code).length);
+    return `
+    <div class="cat-group">${esc(g)}<span class="cat-group__n">${arr.length} بنود</span>${hasLines ? `<span class="cat-group__sum" data-groupsum="${esc(g)}">${money(sum)}</span>` : ''}</div>
+    ${rowsWithSubs(arr)}`;
+  }).join('');
 
-  box.innerHTML = list + pkgCard;
+  /* اللي بيتضاف بيفضل في مكانه في القائمة — مفيش قائمة تانية.
+     بس لو فلتر قسم أو بحث مخبّي بنود متضافة، بتظهر تحت في سطرين عشان ما تتوهش. */
+  const shownCodes = new Set(rows.map(c => c.code));
+  const knownCodes = new Set(visibleCatalogue().map(c => c.code));
+  const outside = state.lines.filter(l => !isPackageLine(l) && !shownCodes.has(l.code));
+  const tail = (title, arr) => arr.length ? `
+    <div class="cat-group">${esc(title)}<span class="cat-group__n">${arr.length}</span></div>
+    ${arr.map(lineRow).join('')}` : '';
+  const hint = state.lines.length ? '' : `
+    <div class="empty" style="margin-top:14px"><strong>لسه مفيش بنود في العرض</strong><br>اضغط «+ إضافة» جنب أي خدمة فوق — البند بيفتح في نفس القائمة، والإجمالي بيتحسب تحت.</div>`;
+
+  box.innerHTML = (rows.length ? list : `<div class="empty"><strong>مفيش بنود في القسم ده</strong></div>`)
+    + tail('بنود العرض (مش ظاهرة في القسم اللي فوق)', outside.filter(l => knownCodes.has(l.code)))
+    + tail('بنود في العرض مش موجودة في الكتالوج', outside.filter(l => !knownCodes.has(l.code)))
+    + pkgCard + hint;
+}
+
+/* بنود العرض لكل كود خدمة — بند واحد، أو أكتر لبنود المنصات */
+function linesForCode(code) {
+  return state.lines.filter(l => !isPackageLine(l) && l.code === code);
+}
+function linesTotalFor(code) {
+  return linesForCode(code).reduce((s, l) => s + lineMath(l).total, 0);
+}
+
+/* القائمة الواحدة: كارت البند، وتحته بنوده لو متضافة */
+function catUnit(c, num) {
+  const lines = linesForCode(c.code);
+  return `
+    <div class="cat-unit${lines.length ? ' is-added' : ''}" data-unit="${esc(c.code)}">
+      ${catRow(c, num)}
+      ${lines.map(lineRow).join('')}
+    </div>`;
 }
 
 /* ============================================================================
    البنود المختارة
    ============================================================================ */
 function renderLines() {
-  const body = $('#linesBody');
-  $('#linesNote').textContent = state.lines.length ? `${state.lines.length} بند` : '';
+  /* القائمة بقت واحدة: بنود العرض بتترسم جوه الكتالوج نفسه (catUnit).
+     الدالة دي فاضلة بتحدّث عدّاد البنود وزرار الاسترجاع. */
+  const note = $('#linesNote');
+  if (note) note.textContent = state.lines.length ? `${state.lines.length} بند` : '';
   const restoreBtn = $('#btnRestore');
   if (restoreBtn) restoreBtn.hidden = !lastRemoved;
-  if (!state.lines.length) {
-    body.innerHTML = `<div class="empty empty--rich">
-      <strong>لسه مفيش بنود في العرض</strong>
-      <p>اختار من الكتالوج فوق: «+ إضافة» جنب أي خدمة، أو الباقة الكاملة.</p>
-      <div class="empty__actions">
-        <button class="btn btn--primary" type="button" data-addpkg="1">+ ضيف الباقة الكاملة</button>
-        <button class="btn btn--soft" type="button" data-gocat="1">افتح الكتالوج</button>
-      </div>
-    </div>`;
-    return;
-  }
-  const groups = DIVISIONS
-    .map(div => ({ div, lines: sortedLines(state.lines.filter(l => divisionOf(l) === div)) }))
-    .filter(g => g.lines.length);
-
-  body.innerHTML = groups.map(g => {
-    const sub = g.lines.reduce((s, l) => s + lineMath(l).total, 0);
-    return `
-    <div class="group">
-      <div class="group__head" data-group-div="${esc(g.div)}">
-        <div class="group__name"><span class="idx">${DIVISIONS.indexOf(g.div) + 1}</span>${esc(g.div)}</div>
-        <div class="group__sum">${money(sub)}</div>
-      </div>
-      ${g.lines.map(lineRow).join('')}
-    </div>`;
-  }).join('');
 }
 
 function lineRow(line) {
@@ -1880,7 +1970,7 @@ function serviceRow(line) {
       </div>`;
   return `
   <div class="line" data-line="${esc(line.id)}">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, plat ? 0 : m.qty)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${isMgmtBase(line.code) && m.qty > 1 ? '<span class="chip chip--special">بمحتوى مختلف</span>' : ''}${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, plat ? 0 : m.qty)}
     <div class="line__controls">
       ${qtyCtl}
       <span class="line__unit">${esc(c.unit)}</span>
@@ -1939,25 +2029,46 @@ function mediaRow(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
   const plat = isPlatformLine(line.code);
-  const daysTxt = m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا';
-  const ruleTxt = m.rate
-    ? `${fmtNum(m.rate)} × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.total)} ج.م`
-    : `${fmtNum(m.base)} ثابت — الشهر كله`;
+  const monthly = m.monthly;
+  const daysTxt = monthly ? 'شهر (30 يوم)' : (m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا');
+  const feeTxt = monthly
+    ? `${fmtNum(m.fee)} ج.م ثابت — الشهر كله`
+    : `٢,٥٠٠ لحد ٧ أيام + ٣٥٠ لكل يوم زيادة — ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.fee)} ج.م`;
   return `
   <div class="line" data-line="${esc(line.id)}">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب ثابتة</span><span class="chip">المدة: <span data-chip-days>${daysTxt}</span></span>`, m.total, null)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب ثابتة</span><span class="chip">${monthly ? 'شهري' : 'المدة: <span data-chip-days>' + daysTxt + '</span>'}</span>`, m.total, null)}
     <div class="sub-box">
       ${plat ? `<div class="sub-box__grid">
         <input class="plat-input" type="text" list="platformList" value="${esc(platformName(line))}" data-platform="${esc(line.id)}" placeholder="اسم المنصة — مثل تيك توك" aria-label="اسم المنصة" autocomplete="off">
       </div>` : ''}
-      <div class="fee-line">
-        <span>الأتعاب: <b>${fmtNum(m.total)} ج.م</b></span>
-        <span class="rule">${ruleTxt}</span>
+      <div class="sub-box__head"><span>المصروف اليومي اللي بتدفعه للمنصة</span><span>${monthly ? 'المدة' : 'مدة الحملة (أيام)'}</span></div>
+      <div class="sub-box__grid">
+        <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
+        <span class="unit-suffix">ج.م / يوم</span>
+        ${monthly
+          ? `<span class="days-fixed">30 يوم</span>`
+          : `<input type="number" inputmode="numeric" min="${CAMPAIGN_MIN_DAYS}" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام الحملة (من ٧ لـ ٢٢ يوم)"><span class="unit-suffix">يوم</span>`}
       </div>
-      ${m.rate ? `<div class="fee-line"><span class="ctrl-label">${fmtNum(m.rate)} ج.م في اليوم × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} — المدة بتيجي من المصروف الإعلاني، وحدها الأقصى ٢٢ يوم</span></div>` : ''}
+      <div class="fee-line">
+        <span>الأتعاب: <b>${fmtNum(m.fee)} ج.م</b></span>
+        <span class="rule">${feeTxt}</span>
+      </div>
+      <div class="tier" data-out="calc">${mediaCalcText(m)}</div>
+      <div class="fee-line">
+        <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
+        <span>ضريبة 14% <b data-out="tax">${fmtNum(m.tax)}</b></span><span class="sep">+</span>
+        <span>مصاريف إدارية 6% <b data-out="admin">${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+        <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
+      </div>
+      ${monthly ? '' : `<div class="tier" style="font-size:11.5px">الأيام من ٧ لـ ٢٢. فوق ٢٢ يوم بيبقى بند الإدارة الشهرية 8,000 ج.م.</div>`}
     </div>
-    ${plat ? `<div class="line__controls">${removeBtn(line.id)}</div>` : ''}
+    <div class="line__controls">${removeBtn(line.id)}</div>
   </div>`;
+}
+
+function mediaCalcText(m) {
+  if (!(m.daily > 0 && m.days > 0)) return 'اكتب المبلغ اليومي' + (m.monthly ? '' : ' وعدد الأيام') + '، والصافي بيتحسب لوحده.';
+  return `${fmtNum(m.daily)} ج.م / يوم × ${m.days} يوم = <b>${fmtNum(m.net)} ج.م</b> صافي`;
 }
 
 function adRow(line) {
@@ -1971,12 +2082,12 @@ function adRow(line) {
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
         <span class="unit-suffix">ج.م / يوم</span>
-        <input type="number" inputmode="numeric" min="1" max="22" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام الحملة (٢٢ يوم كحد أقصى)">
+        <input type="number" inputmode="numeric" min="${CAMPAIGN_MIN_DAYS}" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام الحملة (من ٧ لـ ٢٢ يوم)">
         <span class="unit-suffix">يوم</span>
       </div>
       <div class="tier" style="font-size:11.5px">${(() => {
         const c = state.lines.find(l => isRateCampaign(l.code));
-        if (c) return `المدة دي هي مدة الحملة: ${fmtNum(CAMPAIGN_RATE[c.code])} ج.م في اليوم، وأقصى مدة ٢٢ يوم. الشهر الكامل ليه بند الإدارة الشهرية.`;
+        if (c) return `المدة دي هي مدة الحملة: ٢,٥٠٠ لحد ٧ أيام، وبعدها ٣٥٠ لكل يوم زيادة، وأقصى مدة ٢٢ يوم. الشهر الكامل ليه بند الإدارة الشهرية 8,000 ج.م.`;
         return 'المدة دي هي مدة المصروف الإعلاني.';
       })()}</div>
       <div class="tier" data-out="calc">${adCalcText(m)}</div>
@@ -2005,7 +2116,7 @@ function googleRow(line) {
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي لجوجل">
         <span class="unit-suffix">ج.م / يوم</span>
-        <input type="number" inputmode="numeric" min="1" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="10" aria-label="عدد أيام حملة جوجل (٢٢ يوم كحد أقصى)">
+        <input type="number" inputmode="numeric" min="${CAMPAIGN_MIN_DAYS}" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام حملة جوجل (من ٧ لـ ٢٢ يوم)">
         <span class="unit-suffix">يوم</span>
       </div>
       <div class="tier" data-out="gcalc">${googleCalcText(m)}</div>
@@ -2072,7 +2183,8 @@ function removeBtn(id) {
    ============================================================================ */
 function renderSummary() {
   const t = totals();
-  const hasAd = state.lines.some(l => l.type === 'adspend');
+  /* المصروف بقى جوه بند الحملة/الشهري كمان، مش بند AD-001 بس */
+  const hasAd = state.lines.some(l => l.type === 'adspend' || (lineMath(l).kind === 'media' && lineMath(l).spend > 0));
   const rows = [];
   rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي أتعاب الخدمات</span><span class="sum-row__val">${money(t.services)}</span></div>`);
   if (hasAd) rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي المصروف الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.adNet)} + زيادة 20% = ${fmtNum(t.adUplift)})</span></span><span class="sum-row__val">${money(t.adTotal)}</span></div>`);
@@ -2158,6 +2270,8 @@ const GROUP_EN = {
   'إدارة بمحتوى مختلف': 'Management with different content',
   'إضافة بنفس المحتوى': 'Same-content add-on',
   'متابعة الصفحة': 'Page follow-up',
+  'المسار الأول': 'Path 1',
+  'المسار الثاني': 'Path 2',
   'الإعلانات': 'Ads',
   'التصوير': 'Photography',
   'الخطة والإعداد': 'Planning & Setup',
@@ -2193,7 +2307,7 @@ function docLineName(line) {
    ============================================================================ */
 function sheetHTML() {
   const t = totals();
-  const hasAd = state.lines.some(l => l.type === 'adspend');
+  const hasAd = state.lines.some(l => l.type === 'adspend' || (lineMath(l).kind === 'media' && lineMath(l).spend > 0));
   const has = state.lines.length > 0;
 
   const head = `
@@ -2232,8 +2346,9 @@ function sheetHTML() {
     const services = lines.filter(l => l.type !== 'adspend');
     const ads = lines.filter(l => l.type === 'adspend');
     /* في بند جوجل: الأتعاب لوحدها في «أتعاب»، ومصروف جوجل لوحده — عشان سطر القسم ما يقولش أتعاب على مصروف */
-    const sSum = services.reduce((s, l) => { const m = lineMath(l); return s + (m.kind === 'google' ? m.fee : m.total); }, 0);
-    const aSum = ads.reduce((s, l) => s + lineMath(l).total, 0);
+    const sSum = services.reduce((s, l) => { const m = lineMath(l); return s + ((m.kind === 'google' || m.kind === 'media') ? m.fee : m.total); }, 0);
+    const aSum = ads.reduce((s, l) => s + lineMath(l).total, 0)
+      + services.reduce((s, l) => { const m = lineMath(l); return s + (m.kind === 'media' ? m.spend : 0); }, 0);
     const gSum = services.reduce((s, l) => { const m = lineMath(l); return s + (m.kind === 'google' ? m.spend : 0); }, 0);
     const breakdown = (ads.length || gSum > 0)
       ? `<span class="div-sub__label" style="font-size:10.5pt;color:#5a6b82">${isEN()
@@ -2397,7 +2512,7 @@ function docService(line) {
     <div class="item__top">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, itemUnit(c), override ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
+        ${docChips(c.code, itemUnit(c), `${isMgmtBase(line.code) && m.qty > 1 ? `<span class="item__chip item__chip--special">${T('بمحتوى مختلف', 'Different content')}</span>` : ''}${override ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : ''}`)}
       </div>
       <div class="item__amount">
         ${qtyText ? `<div class="item__qty">${qtyText}</div>` : ''}
@@ -2411,19 +2526,32 @@ function docService(line) {
 function docMedia(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
+  const calc = (m.daily > 0 && m.days > 0)
+    ? (isEN()
+        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
+        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
+    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
+  const scope = stripAdUpliftNote(itemWhat(c));
   return `
   <div class="item">
     <div class="item__top">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, itemUnit(c), m.overridden ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
+        ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'))}
       </div>
       <div class="item__amount">
-        ${m.rate && m.extraDays > 0 ? `<div class="item__qty">${m.days} × ${fmtNum(m.rate)}</div>` : ''}
+        <div class="item__qty">${calc}</div>
         <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
-    <div class="item__scope"><span class="item__scope-label">${T('نطاق الخدمة:', 'Scope of service:')}</span>${scopeList(itemWhat(c))}</div>
+    <div class="item__break">
+      <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
+      <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
+      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
+      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
+    </div>
+    ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
   </div>`;
 }
 
@@ -2616,20 +2744,18 @@ function updateSavedCount() {
    تغيير البنود
    ============================================================================ */
 function updateGroupSums() {
-  $$('.group').forEach(g => {
-    const head = g.querySelector('.group__head');
-    const div = head ? head.dataset.groupDiv : null;
-    if (!div) return;
-    const sub = state.lines.filter(l => divisionOf(l) === div).reduce((s, l) => s + lineMath(l).total, 0);
-    const el = g.querySelector('.group__sum');
-    if (el) el.textContent = money(sub);
+  /* إجمالي كل قسم جنب عنوانه في القائمة الواحدة */
+  $$('[data-groupsum]').forEach(el => {
+    const g = el.dataset.groupsum;
+    const sum = visibleCatalogue().filter(c => (c.group || 'خدمات') === g).reduce((s, c) => s + linesTotalFor(c.code), 0);
+    el.textContent = money(sum);
   });
 }
 
 function rerenderLine(id, focusKey) {
   const row = document.querySelector(`[data-line="${id}"]`);
   const line = state.lines.find(l => l.id === id);
-  if (!row || !line) { renderLines(); return; }
+  if (!row || !line) { renderCatalogue(); return; }
   const tmp = document.createElement('div');
   tmp.innerHTML = lineRow(line);
   const fresh = tmp.firstElementChild;
@@ -2650,14 +2776,23 @@ function syncMediaRow(row, m) {
   const fee = row.querySelector('.fee-line');
   if (fee) {
     const b = fee.querySelector('b');
-    if (b) b.textContent = fmtNum(m.total) + ' ج.م';
+    if (b) b.textContent = fmtNum(m.fee) + ' ج.م';
     const rule = fee.querySelector('.rule');
     if (rule) rule.textContent = m.rate
-      ? `${fmtNum(m.rate)} × ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.total)} ج.م`
-      : `${fmtNum(m.base)} ثابت — الشهر كله`;
+      ? `٢,٥٠٠ لحد ٧ أيام + ٣٥٠ لكل يوم زيادة — ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.fee)} ج.م`
+      : `${fmtNum(m.fee)} ج.م ثابت — الشهر كله`;
   }
   const chipDays = row.querySelector('[data-chip-days]');
   if (chipDays) chipDays.textContent = (m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا');
+  const setOut = (k, v) => { const el = row.querySelector(`[data-out="${k}"]`); if (el) el.textContent = v; };
+  setOut('net', fmtNum(m.net));
+  setOut('tax', fmtNum(m.tax));
+  setOut('admin', fmtNum(m.admin));
+  setOut('total', fmtNum(m.total) + ' ج.م');
+  const calcEl = row.querySelector('[data-out="calc"]');
+  if (calcEl) calcEl.innerHTML = mediaCalcText(m);
+  const totEl = row.querySelector('.line__total');
+  if (totEl) totEl.textContent = money(m.total);
 }
 
 function refreshLineUI(line) {
@@ -2695,12 +2830,15 @@ function addLine(code) {
   const blocked = addBlockedReason(code);
   if (blocked && !lineByCode(code)) { toast(blocked); renderCatalogue(); return; }
   if (isPlatformLine(code)) {
-    /* كل منصة بتبقى بند لوحده باسمها، مش كمية على بند واحد */
+    /* كل بند بيفتح بند لوحده: الحملة والشهري كمان — كل واحد بمنصته وأيامه ومصروفه */
     const id = uid();
-    if (c.type === 'media') state.lines.push({ id, type: 'media', code, name: c.name, qty: 1, budget: 0, override: null, platform: '' });
+    const firstOfCode = !state.lines.some(l => !isPackageLine(l) && l.code === code);
+    /* أول بند في النوع بياخد «ميتا» جاهزة (الميديا بانج أصلاً ميتا) وبيتعدّل */
+    const plat = (isCampaignItem(code) && firstOfCode) ? 'ميتا' : '';
+    if (c.type === 'media') state.lines.push({ id, type: 'media', code, name: c.name, qty: 1, budget: 0, override: null, platform: plat, daily: 0, days: (CAMPAIGN_RATE[code] ? 10 : 30) });
     else state.lines.push({ id, type: 'service', code, name: c.name, qty: 1, price: c.price, platform: '' });
     afterLinesChange();
-    toast(`اتضاف: ${c.name} — اكتب اسم المنصة`);
+    toast(plat ? `اتضاف: ${c.name} — المنصة ميتا، تقدر تغيّرها` : `اتضاف: ${c.name} — اكتب اسم المنصة`);
     const el = document.querySelector(`[data-platform="${id}"]`);
     if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
     return;
@@ -2734,7 +2872,7 @@ function packageHasCode(code) {
 
 function addPackage() {
   if (lineByCode(ADS_CAMPAIGN)) {
-    toast('الباقة فيها إدارة إعلانات شهرية — شيل بند حملة الـ10 أيام الأول');
+    toast('الباقة فيها إدارة إعلانات شهرية — شيل بند إدارة الحملة الإعلانية الأول');
     return;
   }
   const existing = state.lines.find(isPackageLine);
@@ -2753,10 +2891,12 @@ function addPackage() {
    الكمية: − و + والكمية الظاهرة، وصفر معناها إن البند يخرج من العرض
    ============================================================================ */
 /* بنود الإدارة: منصة واحدة بس لكل بند — التانية بتتسعّر من SM-002 (١٠٠٠) أو SM-006 (١٥٠٠) */
-const QTY_ONE = ['SM-001', 'SM-005', 'SM-007', 'SM-008'];
+const QTY_ONE = ['SM-007', 'SM-008'];
 function maxQty(line) {
   const c = line && byCode(line.code);
   if (line && isPlatformLine(line.code)) return 1;
+  /* إدارة ميتا وإدارة منصة: الزيادة معناها محتوى مختلف — لحد ٤ مسارات */
+  if (line && isMgmtBase(line.code)) return MGMT_MAX_TRACKS;
   if (line && QTY_ONE.indexOf(line.code) >= 0) return 1;
   return c && c.single ? 1 : 999;
 }
@@ -2767,7 +2907,11 @@ function stepQty(line, delta) {
   const next = q + delta;
   if (next < 1) { removeLineWithUndo(line.id); return; }
   const cap = maxQty(line);
-  if (next > cap) { toast('البند ده مرة واحدة في العرض'); return; }
+  if (next > cap) {
+    if (isMgmtBase(line.code)) toast(`أقصى عدد مسارات محتوى مختلف ${MGMT_MAX_TRACKS}`);
+    else toast('البند ده مرة واحدة في العرض');
+    return;
+  }
   line.qty = Math.min(cap, next);
   rerenderLine(line.id);
   syncCatCtl(line.code);
@@ -3029,8 +3173,9 @@ document.addEventListener('input', e => {
   if (d.days) {
     const line = state.lines.find(l => l.id === d.days);
     if (line) {
-      const v = has ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Math.floor(val))) : 0;
-      if (has && val > MAX_CAMPAIGN_DAYS) { t.value = String(MAX_CAMPAIGN_DAYS); toast('أقصى مدة ٢٢ يوم'); }
+      let v = has ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Math.floor(val))) : 0;
+      if (has && val > MAX_CAMPAIGN_DAYS) { t.value = String(MAX_CAMPAIGN_DAYS); v = MAX_CAMPAIGN_DAYS; toast('أقصى مدة ٢٢ يوم — بعدها بند الإدارة الشهرية 8,000 ج.م'); }
+      if (has && val < CAMPAIGN_MIN_DAYS) { t.value = String(CAMPAIGN_MIN_DAYS); v = CAMPAIGN_MIN_DAYS; toast('أقل مدة ٧ أيام — الأتعاب 2,500 ج.م'); }
       line.days = v; line.daysManual = true; refreshLineUI(line);
     }
     return;
