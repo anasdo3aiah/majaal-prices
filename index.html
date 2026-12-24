@@ -527,6 +527,9 @@ body.show-preview .preview{display:block}
 .pdfdoc .pdfsheet--mobile .doc-brand__latin{white-space:nowrap;font-size:9pt}
 .pdfdoc .pdfsheet--mobile .doc-brand__title{font-size:13pt;white-space:nowrap}
 .pdfdoc .pdfsheet--mobile .doc-meta{width:100%}
+.pdfdoc .pdfsheet--mobile.sheet--en .doc-brand{text-align:left}
+.pdfdoc .pdfsheet--mobile.sheet--en .doc-meta{text-align:right}
+.pdfdoc .pdfsheet--mobile.sheet--en .doc-meta__rows{grid-template-columns:auto auto;justify-content:end}
 .pdfdoc .pdfsheet--mobile .doc-meta__rows{grid-template-columns:auto 1fr;font-size:8.5pt}
 .pdfdoc .pdfsheet--mobile .doc-client{flex-direction:column;gap:2mm}
 .pdfdoc .pdfsheet--mobile .item{grid-template-columns:1fr;direction:rtl}
@@ -630,7 +633,9 @@ body.print-mobile .sheet .tot-row--grand .tot-row__label{white-space:nowrap}
 .ad-sec__tag{font-size:10.5pt;color:var(--muted)}
 .vat-note{font-size:10.5pt;color:var(--muted);line-height:1.6;margin-top:1.6mm;padding-inline-start:2.2mm;border-inline-start:1px solid var(--line-2)}
 .tot-row--sub{border-bottom:1px dotted var(--line)}
-.tot-row__hint{font-size:10.5pt;color:var(--muted);display:block;margin-inline-start:0;line-height:1.35;text-align:left}
+.tot-row__hint{font-size:10.5pt;color:var(--muted);display:flex;flex-direction:column;align-items:flex-start;margin-inline-start:0;line-height:1.35;text-align:left}
+.tot-row__hint > span{display:block;width:100%;text-align:left;direction:rtl}
+.sheet--en .tot-row__hint > span{direction:ltr}
 
 /* ===== الشريط العلوي على الموبايل ===== */
 .lbl-short{display:none}
@@ -1119,11 +1124,6 @@ body.gate-open{overflow:hidden}
         <label for="fCompany">الجهة / الشركة</label>
         <input type="text" id="fCompany" autocomplete="off" placeholder="مدرسة دريم إيدل">
       </div>
-        <div class="field field--wide">
-          <label for="fPhone">رقم تليفون السيلز (يظهر في فوتر العرض)</label>
-          <input type="tel" id="fPhone" inputmode="tel" maxlength="40" placeholder="مثال: 01000000000" autocomplete="tel">
-          <span class="hint">نفس خانة «رقم تليفون السيلز» اللي في آخر شاشة الكتالوج — بيتزامنوا وبيطبع في الفوتر جنب majaalagency.com.</span>
-        </div>
     </div>
     <div class="grid-2" style="margin-top:10px">
       <div class="field">
@@ -2533,13 +2533,13 @@ function sheetHTML() {
         </div>
         ${hasAd ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('إجمالي المصروف الإعلاني', 'Ad spend total')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}${spendDaysText(t.adDays) ? `<br><span class="nw">${spendDaysText(t.adDays)}</span>` : ''}</span>
+            <span class="tot-row__hint"><span>${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}</span>${spendDaysText(t.adDays) ? `<span class="nw">${spendDaysText(t.adDays)}</span>` : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
         </div>` : ''}
         ${t.gSpend > 0 ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('مصروف Google الإعلاني', 'Google ad spend')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}${spendDaysText(t.gDays) ? `<br><span class="nw">${spendDaysText(t.gDays)}</span>` : ''}</span>
+            <span class="tot-row__hint"><span>${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}</span>${spendDaysText(t.gDays) ? `<span class="nw">${spendDaysText(t.gDays)}</span>` : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.gSpend)}</span>
         </div>` : ''}${discRow}
@@ -2822,7 +2822,7 @@ function fitSheet() {
 
 /* خانتين السيلز في آخر الكتالوج وخانة الرقم اللي في «بيانات العميل» كلهم على نفس القيمة */
 function syncSalesInputs(exceptId) {
-  [['fSales', state.sales || ''], ['fSalesPhone', state.phone || ''], ['fPhone', state.phone || '']].forEach(p => {
+  [['fSales', state.sales || ''], ['fSalesPhone', state.phone || '']].forEach(p => {
     if (p[0] === exceptId) return;
     const el = $('#' + p[0]);
     if (el && el.value !== p[1]) el.value = p[1];
@@ -3286,7 +3286,7 @@ document.addEventListener('input', e => {
   if (t.id === 'fClient') { state.client = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fCompany') { state.company = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fSales') { state.sales = t.value; syncSalesInputs('fSales'); scheduleSheet(); saveDraft(); return; }
-  if (t.id === 'fSalesPhone' || t.id === 'fPhone') { state.phone = t.value; syncSalesInputs(t.id); scheduleSheet(); saveDraft(); return; }
+  if (t.id === 'fSalesPhone') { state.phone = t.value; syncSalesInputs(t.id); scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fNotes') { state.notes = t.value; scheduleSheet(); saveDraft(); return; }
   if (t.id === 'fDiscount') {
     const mode = state.discountMode === 'percent' ? 'percent' : 'amount';
@@ -3673,7 +3673,7 @@ function repeatContinuationBands(sheet, plan, baseTop) {
     const clone = owner.cloneNode(true);
     clone.dataset.cont = '1';
     clone.classList.add('doc-sub--cont');
-    clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + ' (تابع)';
+    clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + (isEN() ? ' (cont.)' : ' (تابع)');
     first.parentElement.insertBefore(clone, first);
     added++;
   }
