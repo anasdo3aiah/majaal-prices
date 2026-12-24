@@ -378,6 +378,7 @@ body.show-preview .preview{display:block}
 .sheet--en .item__sum{text-align:left}
 .brk{display:flex;flex-direction:column;gap:.45mm;width:max-content;max-width:100%;margin-inline-start:auto;margin-top:5mm}
 .brk__row > span{flex:1 1 auto;min-width:0;text-align:right;direction:rtl}
+.brk__row + .brk__row{border-top:1px solid #dcd5c6;padding-top:.55mm}
 .sheet--en .brk__row > span{text-align:left;direction:ltr}
 .brk__row > b{flex:0 0 auto}
 /* التفصيلة بخط أصغر، وإجمالي البند هو الرقم الكبير زي أي بند تاني */
@@ -847,7 +848,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v65</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v66</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1014,7 +1015,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v65</span>
+    <span class="drawer__ver" id="buildVer">v66</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1125,7 +1126,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v65</span>
+      <span class="gate__ver">v66</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1136,7 +1137,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v65</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v66</span></div>
   </form>
 </div>
 
@@ -1160,7 +1161,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v65';
+const BUILD_ID = 'v66';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
