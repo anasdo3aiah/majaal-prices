@@ -848,7 +848,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v71</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v72</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1015,7 +1015,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v71</span>
+    <span class="drawer__ver" id="buildVer">v72</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1126,7 +1126,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v71</span>
+      <span class="gate__ver">v72</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1137,7 +1137,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v71</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v72</span></div>
   </form>
 </div>
 
@@ -1161,7 +1161,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v71';
+const BUILD_ID = 'v72';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -2336,13 +2336,17 @@ function divLabel(div) {
 
 /* اسم البند في العرض: بالإنجليزي لو موجود، ومعاه اسم المنصة لو البند إضافي */
 /* صياغة أيام المصروف: «خلال ٢٢ يوم»، ولو الأيام مختلفة «٢٢ يوم + ١٠ يوم» */
+function daysLabel(n) {
+  const d = Number(n) || 0;
+  if (isEN()) return `${d} ${d === 1 ? 'day' : 'days'}`;
+  return d === 1 ? 'يوم واحد' : d === 2 ? 'يومين' : (d >= 3 && d <= 10) ? `${d} أيام` : `${d} يوم`;
+}
+
 function spendDaysText(list) {
   const d = Array.from(new Set((list || []).filter(n => Number(n) > 0).map(Number))).sort((a, b) => a - b);
   if (!d.length) return '';
-  const arDays = n => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10) ? `${n} أيام` : `${n} يوم`);
-  const enDays = n => `${n} ${n === 1 ? 'day' : 'days'}`;
-  if (d.length === 1) return isEN() ? `over ${enDays(d[0])}` : `خلال ${arDays(d[0])}`;
-  return d.map(n => (isEN() ? enDays(n) : arDays(n))).join(' + ');
+  if (d.length === 1) return isEN() ? `over ${daysLabel(d[0])}` : `خلال ${daysLabel(d[0])}`;
+  return d.map(n => daysLabel(n)).join(' + ');
 }
 
 function docLineName(line) {
@@ -2611,7 +2615,7 @@ function docMedia(line) {
     <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'), m.days > 0 ? `<span class="item__chip">${m.days} ${T('يوم', 'days')}</span>` : '')}
+        ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'), m.days > 0 ? `<span class="item__chip">${daysLabel(m.days)}</span>` : '')}
       </div>
       ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
@@ -2659,7 +2663,7 @@ function docGoogle(line) {
     <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, itemUnit(c), m.days > 0 ? `<span class="item__chip">${m.days} ${T('يوم', 'days')}</span>` : '')}
+        ${docChips(c.code, itemUnit(c), m.days > 0 ? `<span class="item__chip">${daysLabel(m.days)}</span>` : '')}
       </div>
       ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
