@@ -305,6 +305,11 @@ body.show-preview .preview{display:block}
 @media print{.preview__acts{display:none!important}}
 .preview__title{font-family:var(--f-disp);font-weight:700;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
 .preview__title span{font-size:10.5px;color:var(--muted);font-weight:600;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px}
+/* مقاس الورقة: A4 أو موبايل — اختيار مستقل عن الزووم */
+.fmtseg{display:inline-flex;gap:0;border:1px solid var(--line-2);border-radius:7px;overflow:hidden;background:#fff}
+.preview__title .fmtseg__btn{font-family:var(--f-body);font-size:10.5px;font-weight:700;color:var(--ink-2);
+  background:#fff;border:0;padding:3px 8px;cursor:pointer;line-height:1.4}
+.preview__title .fmtseg__btn.is-on{background:var(--navy,#0b1f33);color:#fff}
 .zoom{display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
 .zoom button{border:0;background:#fff;color:var(--ink-2);width:28px;height:28px;font-size:15px;display:grid;place-items:center}
 .zoom button:hover{background:#f2eee4}
@@ -478,6 +483,12 @@ body.show-preview .preview{display:block}
   width:188mm;min-height:0;padding:0;margin:0;transform:none;
   box-shadow:none;border:0;border-radius:0;background:#fff;font-size:10.5pt;
 }
+/* ورقة الموبايل: خط 10pt وارتفاع الصفحة 200 مم — بتقرا على الشاشة من غير تصغير */
+.pdfdoc .pdfsheet--mobile{font-size:10pt;line-height:1.62}
+.pdfdoc .pdfsheet--mobile .doc-head .doc-brand__title{font-size:15pt}
+.pdfdoc .pdfsheet--mobile .div-head__name{font-size:13pt}
+.pdfdoc .pdfsheet--mobile .item__name{font-size:11pt}
+.pdfdoc .pdfsheet--mobile .item__scope{font-size:9.2pt}
 .pdfdoc .doc-client{margin-top:3mm}
 .pdfdoc .div-block{margin-top:2.6mm}
 .pdfdoc .doc-totals{margin-top:3mm}
@@ -694,6 +705,11 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 @media print{body{padding-bottom:0}.summarybar{display:none!important}}
 @media (min-width:1080px){body.doc-hidden .app{grid-template-columns:minmax(0,1fr)}body.doc-hidden .preview{display:none}body.doc-hidden .builder{max-width:860px;margin:0 auto;width:100%}}
 @media print{.undo-bar,.modal{display:none!important}}
+/* الطباعة على مقاس الموبايل: نفس العرض الضيق بتاع الـ PDF */
+@media print{
+  body.print-mobile .sheet{width:78mm!important;min-height:0!important;padding:0!important;font-size:9pt!important}
+  body.print-mobile .doc-foot{margin-top:2mm}
+}
 /* ================= لوحة الإدارة ================= */
 .btn--admin{background:#f4d58d!important;border-color:#e8c56a!important;color:#0b1f33!important;font-weight:800!important}
 @media (max-width:470px){
@@ -809,7 +825,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v55</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v56</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -938,7 +954,12 @@ body.gate-open{overflow:hidden}
   <!-- المعاينة -->
   <section class="preview" id="previewPane">
     <div class="preview__bar">
-      <div class="preview__title">معاينة العرض <span>A4</span></div>
+      <div class="preview__title">معاينة العرض
+        <span class="fmtseg" role="group" aria-label="مقاس الورقة">
+          <button type="button" class="fmtseg__btn is-on" data-fmt="a4">A4</button>
+          <button type="button" class="fmtseg__btn" data-fmt="mobile">موبايل</button>
+        </span>
+      </div>
       <div class="zoom">
         <button type="button" id="zoomOut" aria-label="تصغير">−</button>
         <span id="zoomLabel">100%</span>
@@ -971,7 +992,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v55</span>
+    <span class="drawer__ver" id="buildVer">v56</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1082,7 +1103,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v55</span>
+      <span class="gate__ver">v56</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1093,7 +1114,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v55</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v56</span></div>
   </form>
 </div>
 
@@ -1117,7 +1138,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v55';
+const BUILD_ID = 'v56';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1381,6 +1402,7 @@ let state = {
   lang: 'ar',            // لغة العرض: ar أو en (الكتالوج والشاشة بيفضلوا عربي)
   notes: DEFAULT_NOTES,
   vat: false,            // ضريبة القيمة المضافة (مقفولة افتراضيًا)
+  docFormat: 'a4',       // مقاس الورقة: a4 أو mobile (الـ PDF والطباعة)
   discount: 0,           // للتوافق مع العروض القديمة
   discountMode: 'percent',
   discountValue: 0,
@@ -2700,7 +2722,18 @@ function syncSalesInputs(exceptId) {
   });
 }
 
+/* مقاس الورقة المختار: بيظبط الـ PDF والطباعة، والزووم بيفضل لوحده */
+function applyPageFormat() {
+  const fmt = docFormat();
+  document.body.classList.toggle('print-mobile', state.docFormat === 'mobile');
+  let st = document.getElementById('pageSizeStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pageSizeStyle'; document.head.appendChild(st); }
+  st.textContent = `@page{size:${fmt.w}mm ${fmt.h}mm;margin:${fmt.my}mm ${fmt.mx}mm}`;
+  document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('is-on', b.dataset.fmt === (state.docFormat || 'a4')));
+}
+
 function renderAll() {
+  applyPageFormat();
   syncAdDays();
   $('#fNo').value = state.no;
   $('#fDate').value = state.date;
@@ -2987,6 +3020,19 @@ function undoRemove() {
 document.addEventListener('click', e => {
   const t = e.target;
   const hit = sel => t.closest(sel);
+
+  /* مقاس الورقة A4 / موبايل */
+  const fmtBtn = hit('[data-fmt]');
+  if (fmtBtn) {
+    const fmt = fmtBtn.dataset.fmt === 'mobile' ? 'mobile' : 'a4';
+    if (state.docFormat !== fmt) {
+      state.docFormat = fmt;
+      applyPageFormat();
+      saveDraft();
+      toast(fmt === 'mobile' ? 'الـ PDF هيطلع بمقاس الموبايل' : 'الـ PDF هيطلع بمقاس A4');
+    }
+    return;
+  }
 
   /* آخر بند اتلمس في الكتالوج بيفضل مضوّي عشان ما يتوهش وهو بينزل ويطلع */
   const card = hit('[data-catcard]');
@@ -3309,6 +3355,17 @@ const PDF_MARGIN_X = 8, PDF_MARGIN_Y = 6;     /* نفس هوامش @page */
 const PDF_CONTENT_W = PDF_PAGE_W - PDF_MARGIN_X * 2;   /* 188mm */
 const PDF_CONTENT_H = PDF_PAGE_H - PDF_MARGIN_Y * 2;   /* 279mm */
 const PX_PER_MM = 96 / 25.4;
+/* مقاس الورقة اللي بيطلع في الـ PDF وفي الطباعة: A4 للطبع، وموبايل يتقرا على الموبايل.
+   الموبايل ٩٠×١٨٠ مم: عرضه بيتظبط على شاشة ٦.١ بوصة بحوالي ٧٢٪ (يعني 10.5pt تطلع ~7.6pt)،
+   وطوله ضعف عرضه زي الشاشة، فالصفحة بتتملى من غير فراغ كبير. */
+/* دالة مرفوعة عشان تشتغل من أول لحظة قبل ما الثوابت تتعرّف */
+function docFormat() {
+  const F = {
+    a4:     { w: 210, h: 297, mx: 8, my: 6 },
+    mobile: { w: 90,  h: 200, mx: 6, my: 6 }
+  };
+  return F[state.docFormat] || F.a4;
+}
 const PDF_VENDOR = ['pdf-html2canvas.min.js', 'pdf-jspdf.min.js'];
 
 let pdfVendorPromise = null;
@@ -3416,7 +3473,7 @@ function buildPdfRoot() {
 }
 
 /* نقاط الفصل: زي break-inside اللي في CSS بالظبط، عشان الصفحات تطلع زي الطباعة */
-function pdfBreakPlan(sheet) {
+function pdfBreakPlan(sheet, contentHmm) {
   const baseTop = sheet.getBoundingClientRect().top;
   const totalH = Math.ceil(sheet.getBoundingClientRect().height);
   const KEEP = '.item:not(.pkg-block), .doc-totals, .doc-notes, .doc-foot, .ad-sec, .div-head, ' +
@@ -3440,7 +3497,7 @@ function pdfBreakPlan(sheet) {
   const pts = Array.from(new Set(cands.map(y => Math.round(y * 10) / 10)))
     .filter(y => y > 1 && y < totalH - 1 && !insideKeep(y))
     .sort((a, b) => a - b);
-  const pageH = PDF_CONTENT_H * PX_PER_MM;
+  const pageH = (contentHmm || PDF_CONTENT_H) * PX_PER_MM;
   const plan = [];
   let start = 0;
   while (start < totalH - 1) {
@@ -3478,9 +3535,17 @@ async function makeQuotePdf() {
   await loadPdfVendor();
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { /* مش مشكلة */ } }
   const root = buildPdfRoot();
+  const fmt = docFormat();
+  const contentW = fmt.w - fmt.mx * 2;
+  const contentH = fmt.h - fmt.my * 2;
   try {
+    const pdfSheet = root.querySelector('.pdfsheet');
+    /* الورقة بتترسم بعرض المحتوى بتاع المقاس المختار، فالكلام بيلف على العرض الصح */
+    pdfSheet.style.width = contentW + 'mm';
+    /* مقاس الموبايل: خط أصغر شوية وارتفاع أكبر عشان الصفحة تتملى من غير فراغ */
+    pdfSheet.classList.toggle('pdfsheet--mobile', state.docFormat === 'mobile');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const sheet = root.querySelector('.pdfsheet');
+    const sheet = pdfSheet;
     const rect = sheet.getBoundingClientRect();
     const width = Math.ceil(rect.width);
     const totalH = Math.ceil(rect.height);
@@ -3491,8 +3556,8 @@ async function makeQuotePdf() {
       scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
       width, height: totalH, windowWidth: width, windowHeight: totalH, scrollX: 0, scrollY: 0
     });
-    const plan = pdfBreakPlan(sheet);
-    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const plan = pdfBreakPlan(sheet, contentH);
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
     plan.forEach((pair, i) => {
       const y0 = pair[0], y1 = pair[1];
       const srcY = Math.round(y0 * scale);
@@ -3505,8 +3570,8 @@ async function makeQuotePdf() {
       ctx.fillRect(0, 0, slice.width, slice.height);
       ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
       const img = slice.toDataURL('image/jpeg', 0.92);
-      if (i) pdf.addPage();
-      pdf.addImage(img, 'JPEG', PDF_MARGIN_X, PDF_MARGIN_Y, PDF_CONTENT_W, (y1 - y0) / PX_PER_MM, undefined, 'FAST');
+      if (i) pdf.addPage([fmt.w, fmt.h], 'portrait');
+      pdf.addImage(img, 'JPEG', fmt.mx, fmt.my, contentW, (y1 - y0) / PX_PER_MM, undefined, 'FAST');
     });
     pdf.__pages = plan.length;
     return pdf;
