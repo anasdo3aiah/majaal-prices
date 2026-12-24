@@ -848,7 +848,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v70</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v71</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1015,7 +1015,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v70</span>
+    <span class="drawer__ver" id="buildVer">v71</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1126,7 +1126,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v70</span>
+      <span class="gate__ver">v71</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1137,7 +1137,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v70</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v71</span></div>
   </form>
 </div>
 
@@ -1161,7 +1161,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v70';
+const BUILD_ID = 'v71';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1608,19 +1608,21 @@ function discountMath() {
 function totals() {
   let services = 0, adTotal = 0, adNet = 0, adUplift = 0;
   let gSpend = 0, gSpendNet = 0, gSpendUplift = 0;
+  /* الأيام اللي ورا كل مصروف — عشان الورقة تقول المصروف ده عن كام يوم (أنس، ٢٤ ديسمبر) */
+  const adDaysList = [], gDaysList = [];
   const byDiv = new Map();
   for (const line of state.lines) {
     const m = lineMath(line);
     const div = divisionOf(line);
     byDiv.set(div, (byDiv.get(div) || 0) + m.total);
-    if (m.kind === 'adspend') { adTotal += m.total; adNet += m.net; adUplift += m.uplift; }
+    if (m.kind === 'adspend') { adTotal += m.total; adNet += m.net; adUplift += m.uplift; if (m.days > 0) adDaysList.push(m.days); }
     else if (m.kind === 'media') {
       /* المصروف جوه بند الحملة/الشهري: مصروف إعلاني، والأتعاب خدمة */
-      adTotal += m.spend; adNet += m.net; adUplift += m.uplift; services += m.fee;
+      adTotal += m.spend; adNet += m.net; adUplift += m.uplift; services += m.fee; if (m.days > 0) adDaysList.push(m.days);
     }
     else if (m.kind === 'google') {
       /* أتعاب جوجل أتعاب، ومصروف جوجل بيتحسب لوحده في الإجمالي */
-      gSpend += m.spend; gSpendNet += m.net; gSpendUplift += m.uplift; services += m.fee;
+      gSpend += m.spend; gSpendNet += m.net; gSpendUplift += m.uplift; services += m.fee; if (m.days > 0) gDaysList.push(m.days);
     }
     else services += m.total;
   }
@@ -1636,7 +1638,7 @@ function totals() {
   // زيادة الـ20% جوه بند الإعلان عرض بس، ومش بتغيّر وعاء الضريبة.
   const base = state.vat ? net : 0;
   const vat = whole(base * VAT_RATE);
-  return { byDiv, services: servicesW, adTotal: adTotalW, adNet: whole(adNet), adUplift: whole(adUplift), gSpend: gSpendW, gSpendNet: whole(gSpendNet), gSpendUplift: whole(gSpendUplift), subtotal, discount, net, vatBase: base, vat, grand: net + vat,
+  return { adDays: adDaysList, gDays: gDaysList, byDiv, services: servicesW, adTotal: adTotalW, adNet: whole(adNet), adUplift: whole(adUplift), gSpend: gSpendW, gSpendNet: whole(gSpendNet), gSpendUplift: whole(gSpendUplift), subtotal, discount, net, vatBase: base, vat, grand: net + vat,
            discountBase: dm.base, discountCap: dm.cap, discountRate: dm.rate, discountMode: dm.mode, discountValue: dm.value, discountClamped: dm.clamped };
 }
 
@@ -2333,6 +2335,16 @@ function divLabel(div) {
 }
 
 /* اسم البند في العرض: بالإنجليزي لو موجود، ومعاه اسم المنصة لو البند إضافي */
+/* صياغة أيام المصروف: «خلال ٢٢ يوم»، ولو الأيام مختلفة «٢٢ يوم + ١٠ يوم» */
+function spendDaysText(list) {
+  const d = Array.from(new Set((list || []).filter(n => Number(n) > 0).map(Number))).sort((a, b) => a - b);
+  if (!d.length) return '';
+  const arDays = n => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10) ? `${n} أيام` : `${n} يوم`);
+  const enDays = n => `${n} ${n === 1 ? 'day' : 'days'}`;
+  if (d.length === 1) return isEN() ? `over ${enDays(d[0])}` : `خلال ${arDays(d[0])}`;
+  return d.map(n => (isEN() ? enDays(n) : arDays(n))).join(' + ');
+}
+
 function docLineName(line) {
   const c = byCode(line.code);
   const base = isEN() ? itemName(c, line.name) : (c ? c.name : line.name);
@@ -2461,13 +2473,13 @@ function sheetHTML() {
         </div>
         ${hasAd ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('إجمالي المصروف الإعلاني', 'Ad spend total')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}${spendDaysText(t.adDays) ? ' · ' + spendDaysText(t.adDays) : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
         </div>` : ''}
         ${t.gSpend > 0 ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('مصروف Google الإعلاني', 'Google ad spend')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}${spendDaysText(t.gDays) ? ' · ' + spendDaysText(t.gDays) : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.gSpend)}</span>
         </div>` : ''}${discRow}
@@ -2599,7 +2611,7 @@ function docMedia(line) {
     <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'))}
+        ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'), m.days > 0 ? `<span class="item__chip">${m.days} ${T('يوم', 'days')}</span>` : '')}
       </div>
       ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
@@ -2647,7 +2659,7 @@ function docGoogle(line) {
     <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
-        ${docChips(c.code, itemUnit(c))}
+        ${docChips(c.code, itemUnit(c), m.days > 0 ? `<span class="item__chip">${m.days} ${T('يوم', 'days')}</span>` : '')}
       </div>
       ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
