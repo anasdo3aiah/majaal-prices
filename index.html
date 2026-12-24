@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v87</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v88</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v87</span>
+    <span class="drawer__ver" id="buildVer">v88</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v87</span>
+      <span class="gate__ver">v88</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v87</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v88</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v87';
+const BUILD_ID = 'v88';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3809,33 +3809,33 @@ async function makeQuotePdf() {
     if (!width || !totalH) throw new Error('layout');
     let scale = 2.5;
     while (width * totalH * scale * scale > 12000000 && scale > 1.4) scale -= 0.25;
-    const canvas = await window.html2canvas(sheet, {
-      scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
-      width, height: totalH, windowWidth: width, windowHeight: totalH, scrollX: 0, scrollY: 0
-    });
     const plan = planWithContinuationBands(sheet, contentH, rect.top);
+    const pageHpx = contentH * PX_PER_MM;
+    const cw = Math.ceil(rect.width);
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
-    /* القطع لازم يقع على سطر أبيض بين بندين: تخطيط الـ canvas مش دايمًا مطابق
-       لتخطيط الصفحة بالبكسل، فبنلقط أقرب سطر فاضي حوالين نقطة القطع */
-    /* الـ canvas ممكن يطلع أطول أو أقصر من الورقة بالبكسل، فبنحوّل إحداثيات
-       الخطة بنسبة الطول الحقيقية — من غير كده القطع بيزحف ويقطع بند نصين */
-    const sheetH = Math.max(1, rect.height);
-    const vScale = canvas.height / sheetH;
-    plan.forEach((pair, i) => {
-      const y0 = pair[0], y1 = pair[1];
-      const srcY = Math.round(y0 * vScale);
-      const srcH = Math.max(1, Math.round((y1 - y0) * vScale));
-      const slice = document.createElement('canvas');
-      slice.width = canvas.width;
-      slice.height = srcH;
-      const ctx = slice.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
-      const img = slice.toDataURL('image/jpeg', 0.92);
+    /* كل صفحة بتتصور لوحدها من نسخة مقصوصة بالـ CSS: القص بيحصل على تخطيط
+       المتصفح نفسه، فمفيش زحف بين تخطيط الصفحة والكانفس اللي بيقطع البنود نصين */
+    for (let i = 0; i < plan.length; i++) {
+      const y0 = plan[i][0];
+      const hCss = Math.min(pageHpx, Math.max(1, totalH - y0));
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;overflow:hidden;background:#fff;' +
+        'width:' + cw + 'px;height:' + Math.ceil(hCss) + 'px;';
+      const clone = sheet.cloneNode(true);
+      clone.style.marginTop = (-y0) + 'px';
+      wrap.appendChild(clone);
+      root.appendChild(wrap);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const canvas = await window.html2canvas(wrap, {
+        scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
+        width: cw, height: Math.ceil(hCss), windowWidth: cw, windowHeight: Math.ceil(hCss),
+        scrollX: 0, scrollY: 0
+      });
+      const img = canvas.toDataURL('image/jpeg', 0.92);
       if (i) pdf.addPage([fmt.w, fmt.h], 'portrait');
-      pdf.addImage(img, 'JPEG', fmt.mx, fmt.my, contentW, srcH / scale / PX_PER_MM, undefined, 'FAST');
-    });
+      pdf.addImage(img, 'JPEG', fmt.mx, fmt.my, contentW, hCss / PX_PER_MM, undefined, 'FAST');
+      wrap.remove();
+    }
     pdf.__pages = plan.length;
     return pdf;
   } finally {
