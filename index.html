@@ -423,7 +423,7 @@ body.show-preview .preview{display:block}
 .nw{white-space:nowrap}
 .doc-sep{height:5mm;border-radius:1.6mm;background:#e9e2d2;margin-top:3.5mm;break-after:avoid}
 .doc-totals{margin-top:3.4mm;display:flex;justify-content:flex-start;break-inside:avoid}
-.doc-totals__box{width:104mm}
+.doc-totals__box{width:100%}
 .tot-row{display:grid;grid-template-columns:1fr auto;gap:4mm;align-items:last baseline;padding:1.4mm 0;font-size:11.5pt;border-bottom:1px solid var(--line)}
 .tot-row__val{font-variant-numeric:tabular-nums;font-family:var(--f-disp);font-weight:800;text-align:end;min-width:34mm;font-size:12pt}
 .tot-row--vat{border-bottom:1px solid var(--line)}
@@ -635,7 +635,10 @@ body.print-mobile .sheet .tot-row--grand .tot-row__label{white-space:nowrap}
 .tot-row--sub{border-bottom:1px dotted var(--line)}
 .tot-row__hint{font-size:10.5pt;color:var(--muted);display:flex;flex-direction:column;align-items:flex-start;margin-inline-start:0;line-height:1.35;text-align:left}
 .tot-row__hint > span{display:block;width:100%;text-align:left;direction:rtl}
-.sheet--en .tot-row__hint > span{direction:ltr}
+.sheet--en .tot-row__hint{align-items:flex-end}
+.sheet--en .tot-row__hint > span{text-align:right;direction:ltr}
+body.print-mobile .sheet.sheet--en .tot-row__hint,.pdfdoc .pdfsheet--mobile.sheet--en .tot-row__hint{align-items:flex-start}
+body.print-mobile .sheet.sheet--en .tot-row__hint > span,.pdfdoc .pdfsheet--mobile.sheet--en .tot-row__hint > span{text-align:left}
 
 /* ===== الشريط العلوي على الموبايل ===== */
 .lbl-short{display:none}
@@ -2518,7 +2521,7 @@ function sheetHTML() {
   const vatRow = state.vat ? `
     <div class="tot-row tot-row--vat">
       <span class="tot-row__label">${T('ضريبة القيمة المضافة 14%', 'VAT 14%')}
-        <span class="tot-row__hint">${T('على إجمالي الفاتورة', 'on the invoice total')}</span>
+        <span class="tot-row__hint"><span>${T('على إجمالي الفاتورة', 'on the invoice total')}</span></span>
       </span>
       <span class="tot-row__val">${fmtNum(t.vat)}</span>
     </div>` : '';
