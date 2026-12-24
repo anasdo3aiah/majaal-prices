@@ -412,6 +412,7 @@ body.show-preview .preview{display:block}
 .div-sub__label{font-size:11pt;color:var(--ink-2)}
 .div-sub__val{font-family:var(--f-disp);font-weight:800;font-size:14.5pt;font-variant-numeric:tabular-nums}
 
+.nw{white-space:nowrap}
 .doc-sep{height:5mm;border-radius:1.6mm;background:#e9e2d2;margin-top:3.5mm;break-after:avoid}
 .doc-totals{margin-top:3.4mm;display:flex;justify-content:flex-start;break-inside:avoid}
 .doc-totals__box{width:104mm}
@@ -848,7 +849,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v72</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v73</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1015,7 +1016,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v72</span>
+    <span class="drawer__ver" id="buildVer">v73</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1126,7 +1127,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v72</span>
+      <span class="gate__ver">v73</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1137,7 +1138,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v72</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v73</span></div>
   </form>
 </div>
 
@@ -1161,7 +1162,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v72';
+const BUILD_ID = 'v73';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -2477,13 +2478,13 @@ function sheetHTML() {
         </div>
         ${hasAd ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('إجمالي المصروف الإعلاني', 'Ad spend total')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}${spendDaysText(t.adDays) ? ' · ' + spendDaysText(t.adDays) : ''}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}${spendDaysText(t.adDays) ? ` · <span class="nw">${spendDaysText(t.adDays)}</span>` : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
         </div>` : ''}
         ${t.gSpend > 0 ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('مصروف Google الإعلاني', 'Google ad spend')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}${spendDaysText(t.gDays) ? ' · ' + spendDaysText(t.gDays) : ''}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}${spendDaysText(t.gDays) ? ` · <span class="nw">${spendDaysText(t.gDays)}</span>` : ''}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.gSpend)}</span>
         </div>` : ''}${discRow}
