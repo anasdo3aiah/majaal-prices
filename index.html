@@ -337,6 +337,14 @@ body.show-preview .preview{display:block}
 .sheet--en .doc-foot__right{text-align:right}
 .sheet--en .pkg-tbl--doc th,.sheet--en .pkg-tbl--doc td{text-align:left}
 .sheet--en .pkg-tbl--doc td.n{text-align:right}
+/* English mirror of the Arabic rule: item content at the reading start (left), money at the reading end (right) */
+.sheet--en .item{grid-template-columns:minmax(0,1fr) 60mm}
+.sheet--en .brk{max-width:58mm}
+.sheet--en .item__main{grid-column:1}
+.sheet--en .item__side{grid-column:2;text-align:right}
+.sheet--en .item__sum{text-align:right}
+.sheet--en .doc-totals__box{width:100%}
+.sheet--en .tot-row__val{text-align:right}
 
 .doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;padding-bottom:5mm;border-bottom:2px solid var(--navy)}
 .doc-brand{display:flex;flex-direction:column;gap:1mm}
@@ -522,8 +530,10 @@ body.show-preview .preview{display:block}
 .pdfdoc .pdfsheet--mobile .doc-meta__rows{grid-template-columns:auto 1fr;font-size:8.5pt}
 .pdfdoc .pdfsheet--mobile .doc-client{flex-direction:column;gap:2mm}
 .pdfdoc .pdfsheet--mobile .item{grid-template-columns:1fr;direction:rtl}
+.pdfdoc .pdfsheet--mobile.sheet--en .item{direction:ltr}
 .pdfdoc .pdfsheet--mobile .item__title{grid-column:1;grid-row:1}
-.pdfdoc .pdfsheet--mobile .item__side{grid-column:1;grid-row:2;text-align:right}
+.pdfdoc .pdfsheet--mobile .item__side{grid-column:1;grid-row:2;text-align:left}
+.pdfsheet--mobile.sheet--en .item__side{text-align:right}
 .pdfdoc .pdfsheet--mobile .item__main{grid-column:1;grid-row:3}
 .pdfdoc .pdfsheet--mobile .item__scope-list--2col{column-count:1}
 .pdfdoc .pdfsheet--mobile .brk{margin-inline-start:auto;max-width:62mm}
@@ -546,8 +556,10 @@ body.print-mobile .sheet .doc-head{flex-direction:column;align-items:stretch;gap
 body.print-mobile .sheet .doc-brand__latin,body.print-mobile .sheet .doc-brand__title{white-space:nowrap}
 body.print-mobile .sheet .doc-client{flex-direction:column;gap:2mm}
 body.print-mobile .sheet .item{grid-template-columns:1fr;direction:rtl}
+body.print-mobile .sheet.sheet--en .item{direction:ltr}
 body.print-mobile .sheet .item__title{grid-column:1;grid-row:1}
-body.print-mobile .sheet .item__side{grid-column:1;grid-row:2;text-align:right}
+body.print-mobile .sheet .item__side{grid-column:1;grid-row:2;text-align:left}
+body.print-mobile .sheet.sheet--en .item__side{text-align:right}
 body.print-mobile .sheet .item__main{grid-column:1;grid-row:3}
 body.print-mobile .sheet .item__scope-list--2col{column-count:1}
 body.print-mobile .sheet .item__name{font-size:10pt}
@@ -2601,6 +2613,8 @@ function docItemVisible(line) {
 
 /* كل سطر في التفصيلة كلمتين بحد أقصى، والمبلغ قصاد آخر سطر (أنس، ٢٤ ديسمبر) */
 function twoWordLines(text) {
+  /* الإنجليزي: اللابل يلتف طبيعي جوه عمود الفلوس بدل ما يتقطع كلمتين في سطر */
+  if (isEN()) return esc(String(text || '').trim());
   const words = String(text || '').trim().split(/\s+/).filter(Boolean);
   const lines = [];
   for (let i = 0; i < words.length; i += 2) lines.push(esc(words.slice(i, i + 2).join(' ')));
