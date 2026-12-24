@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v85</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v86</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v85</span>
+    <span class="drawer__ver" id="buildVer">v86</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v85</span>
+      <span class="gate__ver">v86</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v85</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v86</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v85';
+const BUILD_ID = 'v86';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3815,10 +3815,31 @@ async function makeQuotePdf() {
     });
     const plan = planWithContinuationBands(sheet, contentH, rect.top);
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
+    /* القطع لازم يقع على سطر أبيض بين بندين: تخطيط الـ canvas مش دايمًا مطابق
+       لتخطيط الصفحة بالبكسل، فبنلقط أقرب سطر فاضي حوالين نقطة القطع */
+    const cctx = canvas.getContext('2d');
+    const rowIsWhite = y => {
+      const d = cctx.getImageData(0, y, canvas.width, 1).data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) return false;
+      }
+      return true;
+    };
+    const snapWhite = (y, span) => {
+      for (let d = 0; d <= span; d++) {
+        if (y + d > 0 && y + d < canvas.height && rowIsWhite(y + d)) return y + d;
+        if (y - d > 0 && y - d < canvas.height && rowIsWhite(y - d)) return y - d;
+      }
+      return y;
+    };
+    let prevEnd = 0;
     plan.forEach((pair, i) => {
-      const y0 = pair[0], y1 = pair[1];
-      const srcY = Math.round(y0 * scale);
-      const srcH = Math.max(1, Math.round((y1 - y0) * scale));
+      const isLast = i === plan.length - 1;
+      const y0 = i === 0 ? 0 : prevEnd;
+      const y1 = isLast ? canvas.height : snapWhite(Math.round(pair[1] * scale), 140);
+      prevEnd = y1;
+      const srcY = Math.round(y0);
+      const srcH = Math.max(1, Math.round(y1 - y0));
       const slice = document.createElement('canvas');
       slice.width = canvas.width;
       slice.height = srcH;
@@ -3828,7 +3849,7 @@ async function makeQuotePdf() {
       ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
       const img = slice.toDataURL('image/jpeg', 0.92);
       if (i) pdf.addPage([fmt.w, fmt.h], 'portrait');
-      pdf.addImage(img, 'JPEG', fmt.mx, fmt.my, contentW, (y1 - y0) / PX_PER_MM, undefined, 'FAST');
+      pdf.addImage(img, 'JPEG', fmt.mx, fmt.my, contentW, srcH / scale / PX_PER_MM, undefined, 'FAST');
     });
     pdf.__pages = plan.length;
     return pdf;
