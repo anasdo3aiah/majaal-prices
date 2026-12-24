@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v79</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v80</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v79</span>
+    <span class="drawer__ver" id="buildVer">v80</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v79</span>
+      <span class="gate__ver">v80</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v79</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v80</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v79';
+const BUILD_ID = 'v80';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3612,6 +3612,47 @@ function buildPdfRoot() {
 }
 
 /* نقاط الفصل: زي break-inside اللي في CSS بالظبط، عشان الصفحات تطلع زي الطباعة */
+/* عنوان الباند بيتكرر فوق الصفحة اللي القسم بيكمل فيها: بنسخة واحدة بس،
+   وبنفس شكله، وباسمه + (تابع) */
+function bandForItem(item, bands) {
+  let owner = null;
+  for (const b of bands) {
+    if (b.dataset.cont) continue;
+    if (b.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING) owner = b;
+    else break;
+  }
+  return owner;
+}
+
+function repeatContinuationBands(sheet, plan, baseTop) {
+  const bands = Array.prototype.slice.call(sheet.querySelectorAll('.doc-sub'));
+  const items = Array.prototype.slice.call(sheet.querySelectorAll('.item'));
+  if (!bands.length || !items.length) return 0;
+  let added = 0;
+  for (let i = 1; i < plan.length; i++) {
+    const b = plan[i][0];
+    const first = items.find(it => (it.getBoundingClientRect().top - baseTop) >= b - 0.5);
+    if (!first) continue;
+    const owner = bandForItem(first, bands);
+    if (!owner) continue;
+    const ownerBottom = owner.getBoundingClientRect().bottom - baseTop;
+    /* القسم لازم يكون بدأ فعلاً على صفحة سابقة */
+    const startedBefore = items.some(it => {
+      const t = it.getBoundingClientRect().top - baseTop;
+      return t > ownerBottom + 0.5 && t < b - 0.5;
+    });
+    if (!startedBefore) continue;
+    if (first.previousElementSibling && first.previousElementSibling.dataset.cont) continue;
+    const clone = owner.cloneNode(true);
+    clone.dataset.cont = '1';
+    clone.classList.add('doc-sub--cont');
+    clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + ' (تابع)';
+    first.parentElement.insertBefore(clone, first);
+    added++;
+  }
+  return added;
+}
+
 function pdfBreakPlan(sheet, contentHmm) {
   const baseTop = sheet.getBoundingClientRect().top;
   const totalH = Math.ceil(sheet.getBoundingClientRect().height);
@@ -3727,7 +3768,12 @@ async function makeQuotePdf() {
       scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
       width, height: totalH, windowWidth: width, windowHeight: totalH, scrollX: 0, scrollY: 0
     });
-    const plan = pdfBreakPlan(sheet, contentH);
+    let plan = pdfBreakPlan(sheet, contentH);
+    for (let pass = 0; pass < 3; pass++) {
+      const added = repeatContinuationBands(sheet, plan, rect.top);
+      plan = pdfBreakPlan(sheet, contentH);
+      if (!added) break;
+    }
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
     plan.forEach((pair, i) => {
       const y0 = pair[0], y1 = pair[1];
