@@ -848,7 +848,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v68</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v69</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1015,7 +1015,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v68</span>
+    <span class="drawer__ver" id="buildVer">v69</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1126,7 +1126,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v68</span>
+      <span class="gate__ver">v69</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1137,7 +1137,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v68</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v69</span></div>
   </form>
 </div>
 
@@ -1161,7 +1161,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v68';
+const BUILD_ID = 'v69';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1626,14 +1626,17 @@ function totals() {
   }
   // الخصم بيتشال من الإجمالي قبل الضريبة، ومحدود بسقف الخصم المعتمد من الإدارة.
   const dm = discountMath();
-  const discount = dm.amount;
-  const subtotal = services + adTotal + gSpend;
+  /* جنيهات صحيحة بس: مفيش كسور على الورقة (أنس، ٢٤ ديسمبر) */
+  const whole = x => Math.round(Number(x) || 0);
+  const discount = whole(dm.amount);
+  const servicesW = whole(services), adTotalW = whole(adTotal), gSpendW = whole(gSpend);
+  const subtotal = servicesW + adTotalW + gSpendW;
   const net = Math.max(0, subtotal - discount);
   // الضريبة بتتحسب على إجمالي الفاتورة بعد الخصم لما الزرار يبقى مفتوح.
   // زيادة الـ20% جوه بند الإعلان عرض بس، ومش بتغيّر وعاء الضريبة.
   const base = state.vat ? net : 0;
-  const vat = base * VAT_RATE;
-  return { byDiv, services, adTotal, adNet, adUplift, gSpend, gSpendNet, gSpendUplift, subtotal, discount, net, vatBase: base, vat, grand: net + vat,
+  const vat = whole(base * VAT_RATE);
+  return { byDiv, services: servicesW, adTotal: adTotalW, adNet: whole(adNet), adUplift: whole(adUplift), gSpend: gSpendW, gSpendNet: whole(gSpendNet), gSpendUplift: whole(gSpendUplift), subtotal, discount, net, vatBase: base, vat, grand: net + vat,
            discountBase: dm.base, discountCap: dm.cap, discountRate: dm.rate, discountMode: dm.mode, discountValue: dm.value, discountClamped: dm.clamped };
 }
 
@@ -2855,7 +2858,24 @@ function refreshLineUI(line) {
   saveDraft();
 }
 
+/* بند واحد مكرر مرتين يتحول لسطر واحد بكمية ٢ (أنس، ٢٤ ديسمبر) */
+function mergeDuplicateLines() {
+  const kept = [];
+  let changed = false;
+  for (const l of state.lines) {
+    const twin = kept.find(k => k !== l && k.code === l.code && k.type === 'service' && l.type === 'service'
+      && !k.days && !l.days && !k.platform && !l.platform
+      && (Number(k.price) || 0) === (Number(l.price) || 0)
+      && (k.override == null) === (l.override == null));
+    if (twin) { twin.qty = Math.min(999, (Number(twin.qty) || 1) + (Number(l.qty) || 1)); changed = true; }
+    else kept.push(l);
+  }
+  if (changed) state.lines = kept;
+  return changed;
+}
+
 function afterLinesChange() {
+  mergeDuplicateLines();
   syncAdDays();
   refreshCatCtls();
   renderLines();
@@ -3553,9 +3573,16 @@ function pdfBreakPlan(sheet, contentHmm) {
     Array.prototype.forEach.call(el.children, walk);
   };
   Array.prototype.forEach.call(sheet.children, walk);
+  /* عنوان القسم/المجموعة والفاصل ما ينفعش يفضلوا لوحدهم في آخر صفحة:
+     ممنوع نقطة قطع عند آخر سطر فيهم، فالقطع بيرجع للي قبلهم */
+  const noBreakAfter = [];
+  Array.prototype.forEach.call(sheet.querySelectorAll('.doc-sub, .div-head, .ad-sec__head, .doc-sep, .div-sub'), el => {
+    noBreakAfter.push(Math.round((el.getBoundingClientRect().bottom - baseTop) * 10) / 10);
+  });
+  const bandBottom = y => noBreakAfter.some(n => Math.abs(n - y) < 0.9);
   const insideKeep = y => keep.some(k => y > k[0] + 0.8 && y < k[1] - 0.8);
   const pts = Array.from(new Set(cands.map(y => Math.round(y * 10) / 10)))
-    .filter(y => y > 1 && y < totalH - 1 && !insideKeep(y))
+    .filter(y => y > 1 && y < totalH - 1 && !insideKeep(y) && !bandBottom(y))
     .sort((a, b) => a - b);
   const pageH = (contentHmm || PDF_CONTENT_H) * PX_PER_MM;
   const plan = [];
@@ -3573,7 +3600,14 @@ function pdfBreakPlan(sheet, contentHmm) {
   tops.sort((a, b) => a - b);
   for (let i = 1; i < plan.length; i++) {
     const s = plan[i][0];
-    const t = tops.find(y => y >= s - 0.5);
+    let t = tops.find(y => y >= s - 0.5);
+    /* لو أول عنصر بعد القطع هو نفسه آخر سطر في عنوان، نبدأ من العنوان نفسه */
+    if (t != null && bandBottom(t)) {
+      const band = Array.prototype.slice.call(sheet.querySelectorAll('.doc-sub, .div-head, .ad-sec__head, .doc-sep'))
+        .map(el => Math.round((el.getBoundingClientRect().top - baseTop) * 10) / 10)
+        .filter(y => y <= t + 0.9).sort((a, b) => b - a)[0];
+      if (band != null) t = band;
+    }
     if (t != null && t - s < 40 * PX_PER_MM) { plan[i - 1][1] = t; plan[i][0] = t; }
   }
   return plan;
