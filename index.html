@@ -239,6 +239,7 @@ input[readonly]{background:#f4f1ea;color:var(--ink-2)}
 .ctrl-label{font-size:11.5px;color:var(--muted);font-weight:600;font-family:var(--f-disp)}
 .price-box{display:inline-flex;align-items:center;gap:6px}
 .price-box input{width:104px;padding:7px 9px;font-size:14px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.price-box--ro{padding:7px 9px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy-2)}
 .override-note{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--gold);font-weight:600}
 .override-note s{color:#a3aebd;font-variant-numeric:tabular-nums}
 .link-btn{border:0;background:none;color:var(--muted);font-size:11.5px;text-decoration:underline;padding:0;font-family:var(--f-disp)}
@@ -825,7 +826,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v56</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v57</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -992,7 +993,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v56</span>
+    <span class="drawer__ver" id="buildVer">v57</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1103,7 +1104,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v56</span>
+      <span class="gate__ver">v57</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1114,7 +1115,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v56</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v57</span></div>
   </form>
 </div>
 
@@ -1138,7 +1139,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v56';
+const BUILD_ID = 'v57';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1341,6 +1342,9 @@ const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
 /* بنود المنصة الإضافية: كل بند بياخد اسم منصة، وكل منصة بتبقى بند لوحده */
 const PLATFORM_CODES = [MGMT_ADD, 'SM-004', MGMT_OWN_OTHER, ADS_CAMPAIGN, ADS_MONTHLY];
 const isPlatformLine = code => PLATFORM_CODES.indexOf(code) >= 0;
+/* إدارة منصة (SM-005) بتاخد اسم منصة كمان — من غير ما تفقد ستايبر الكمية (محتوى مختلف) */
+const PLATFORM_NAME_CODES = PLATFORM_CODES.concat([MGMT_ONE]);
+const hasPlatformName = code => PLATFORM_NAME_CODES.indexOf(code) >= 0;
 const extraPlatformReady = () => !!lineByCode(EXTRA_PLATFORM);
 /* البنود اللي بتظهر في الكتالوج دلوقتي */
 const visibleCatalogue = () => CATALOGUE.filter(c => {
@@ -1513,15 +1517,16 @@ function lineMath(line) {
     };
   }
   if (line.code === GA_ADS) {
-    /* جوجل زي ميتا: مبلغ يومي × أيام (٢٢ يوم كحد أقصى)، والصافي عليه 20% (14% ضريبة + 6% إداري)،
-       وفوقهم أتعاب الإدارة من الكتالوج. */
-    const fee = Math.max(0, Number(line.price) || 0);
+    /* جوجل (٢٤ ديسمبر): أتعاب ٥٠٠ ج.م لليوم × عدد الأيام، والأيام مفتوحة — مفيش حد أدنى ولا أقصى،
+       ومفيش نسخة شهرية. المصروف الإعلاني بتاعه منفصل (مبلغ يومي × نفس الأيام) وعليه 20% (14% ضريبة + 6% إداري). */
+    const rate = Math.max(0, Number(line.price) || 0);   /* أتعاب اليوم من الكتالوج */
     const daily = Math.max(0, Number(line.daily) || 0);
-    const days = Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Number(line.days) || 0));
+    const days = Math.max(0, Math.floor(Number(line.days) || 0));
+    const fee = rate * days;
     const net = daily * days;
     const uplift = net * AD_UPLIFT_RATE;
     return {
-      kind: 'google', fee, daily, days, net,
+      kind: 'google', fee, rate, daily, days, net,
       tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE,
       uplift, spend: net + uplift, total: fee + net + uplift
     };
@@ -1941,13 +1946,13 @@ function lineDisplayName(line) {
   const c = byCode(line.code);
   const base = c ? c.name : line.name;
   const p = platformName(line);
-  if (!isPlatformLine(line.code) || !p) return base;
+  if (!hasPlatformName(line.code) || !p) return base;
   return base.replace(' على منصة إضافية', '') + ' — ' + p;
 }
 
 /* اسم المنصة إجباري قبل ما العرض يتطبع أو يتنزّل */
 function firstUnnamedPlatform() {
-  return state.lines.find(l => isPlatformLine(l.code) && !platformName(l)) || null;
+  return state.lines.find(l => hasPlatformName(l.code) && !platformName(l)) || null;
 }
 
 function blockForPlatform() {
@@ -1982,19 +1987,15 @@ function serviceRow(line) {
       </div>`;
   return `
   <div class="line" data-line="${esc(line.id)}">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${isMgmtBase(line.code) && m.qty > 1 ? '<span class="chip chip--special">بمحتوى مختلف</span>' : ''}${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, plat ? 0 : m.qty)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>${isMgmtBase(line.code) && m.qty > 1 ? '<span class="chip chip--special">بمحتوى مختلف</span>' : ''}`, m.total, plat ? 0 : m.qty)}
     <div class="line__controls">
       ${qtyCtl}
       <span class="line__unit">${esc(c.unit)}</span>
       <span class="ctrl-label" style="margin-inline-start:6px">سعر الوحدة</span>
-      <span class="price-box">
-        <input type="number" inputmode="numeric" min="0" step="50" value="${m.unit}" data-price="${esc(line.id)}" aria-label="سعر الوحدة">
-        <span class="unit-suffix">ج.م</span>
-      </span>
-      ${override ? `<span class="override-note">الأصلي <s>${fmtNum(c.price)}</s> <button class="link-btn" type="button" data-reset="${esc(line.id)}">رجّع السعر</button></span>` : ''}
+      <span class="price-box price-box--ro">${fmtNum(m.unit)}<span class="unit-suffix">ج.م</span></span>
       ${plat ? removeBtn(line.id) : ''}
     </div>
-    ${plat ? platformField(line) : ''}
+    ${hasPlatformName(line.code) ? platformField(line) : ''}
   </div>`;
 }
 
@@ -2010,7 +2011,7 @@ function packageRow(line) {
     </tr>`).join('');
   return `
   <div class="line" data-line="${esc(line.id)}" style="border-color:#ecdcbb;background:#fdfbf6">
-    ${shellTop(line, `<span class="chip chip--module">باقة جاهزة · ${PACKAGE.items.length} بنود</span><span class="chip">مدة: ${m.months === 1 ? 'شهر' : (m.months === 3 ? '٣ شهور' : m.months + ' شهور')}</span>${m.overridden ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, null)}
+    ${shellTop(line, `<span class="chip chip--module">باقة جاهزة · ${PACKAGE.items.length} بنود</span><span class="chip">مدة: ${m.months === 1 ? 'شهر' : (m.months === 3 ? '٣ شهور' : m.months + ' شهور')}</span>`, m.total, null)}
     <div class="line__controls">
       <span class="ctrl-label">مدة الباقة</span>
       <div class="seg">
@@ -2018,11 +2019,7 @@ function packageRow(line) {
         <button type="button" class="seg__btn${m.months === 3 ? ' is-on' : ''}" data-months="3" data-for="${esc(line.id)}">٣ شهور</button>
       </div>
       <span class="ctrl-label" style="margin-inline-start:6px">سعر أول شهر</span>
-      <span class="price-box">
-        <input type="number" inputmode="numeric" min="0" step="500" value="${m.unit}" data-price="${esc(line.id)}" aria-label="سعر الباقة">
-        <span class="unit-suffix">ج.م</span>
-      </span>
-      ${m.overridden ? `<span class="override-note">الأصلي <s>${fmtNum(PACKAGE.price)}</s> <button class="link-btn" type="button" data-reset="${esc(line.id)}">رجّع السعر</button></span>` : ''}
+      <span class="price-box price-box--ro">${fmtNum(m.unit)}<span class="unit-suffix">ج.م</span></span>
     </div>
     <button class="pkg-open" type="button" data-pkg="${esc(line.id)}">${open ? 'اقفل تفاصيل الباقة' : 'شوف بنود الباقة وحسابها'}</button>
     <div class="pkg-body ${open ? 'is-open' : ''}">
@@ -2119,16 +2116,15 @@ function googleRow(line) {
   const c = byCode(line.code);
   if (!c) return '';
   const m = lineMath(line);
-  const override = Math.abs(m.fee - c.price) > 0.004;
   return `
   <div class="line" data-line="${esc(line.id)}" style="border-color:#d6e2f0;background:#f7fafe">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span><span class="chip">${esc(c.unit)}</span>${override ? '<span class="chip chip--special">سعر خاص</span>' : ''}`, m.total, null)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span><span class="chip">${esc(c.unit)}</span>`, m.total, null)}
     <div class="sub-box">
       <div class="sub-box__head"><span>المبلغ اليومي اللي بتدفعه لجوجل</span><span>مدة الحملة (أيام)</span></div>
       <div class="sub-box__grid">
         <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي لجوجل">
         <span class="unit-suffix">ج.م / يوم</span>
-        <input type="number" inputmode="numeric" min="${CAMPAIGN_MIN_DAYS}" max="${MAX_CAMPAIGN_DAYS}" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام حملة جوجل (من ٧ لـ ٢٢ يوم)">
+        <input type="number" inputmode="numeric" min="1" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام حملة جوجل">
         <span class="unit-suffix">يوم</span>
       </div>
       <div class="tier" data-out="gcalc">${googleCalcText(m)}</div>
@@ -2140,11 +2136,6 @@ function googleRow(line) {
       </div>
     </div>
     <div class="line__controls">
-      <span class="ctrl-label">سعر الأتعاب</span>
-      <span class="price-box">
-        <input type="number" inputmode="numeric" min="0" step="50" value="${m.fee}" data-price="${esc(line.id)}" aria-label="أتعاب إدارة إعلانات جوجل">
-        <span class="unit-suffix">ج.م</span>
-      </span>
       ${removeBtn(line.id)}
     </div>
   </div>`;
@@ -2309,7 +2300,7 @@ function docLineName(line) {
   const c = byCode(line.code);
   const base = isEN() ? itemName(c, line.name) : (c ? c.name : line.name);
   const p = platformPrint(platformName(line));
-  if (!isPlatformLine(line.code) || !p) return base;
+  if (!hasPlatformName(line.code) || !p) return base;
   const stripped = isEN() ? base : base.replace(' على منصة إضافية', '');
   return stripped + ' — ' + p;
 }
@@ -3099,17 +3090,6 @@ document.addEventListener('click', e => {
   const rm = hit('[data-remove]');
   if (rm) { removeLineWithUndo(rm.dataset.remove); return; }
 
-  const reset = hit('[data-reset]');
-  if (reset) {
-    const line = state.lines.find(l => l.id === reset.dataset.reset);
-    if (line) {
-      if (isPackageLine(line)) line.price = null;
-      else { const c = byCode(line.code); if (c) line.price = c.price; }
-      rerenderLine(line.id);
-    }
-    return;
-  }
-
   const pkg = hit('[data-pkg]');
   if (pkg) {
     ui.openPkg[pkg.dataset.pkg] = !ui.openPkg[pkg.dataset.pkg];
@@ -3172,11 +3152,6 @@ document.addEventListener('input', e => {
     if (line && has && val >= 1) { line.qty = Math.min(maxQty(line), Math.floor(val)); refreshLineUI(line); }
     return;
   }
-  if (d.price) {
-    const line = state.lines.find(l => l.id === d.price);
-    if (line && has) { line.price = Math.max(0, val); refreshLineUI(line); }
-    return;
-  }
   if (d.platform) {
     const line = state.lines.find(l => l.id === d.platform);
     if (line) {
@@ -3209,6 +3184,13 @@ document.addEventListener('input', e => {
   if (d.days) {
     const line = state.lines.find(l => l.id === d.days);
     if (line) {
+      /* جوجل أيامه مفتوحة: مفيش ٧ أيام ولا ٢٢ — الأتعاب ٥٠٠ × الأيام */
+      if (line.code === GA_ADS) {
+        line.days = has ? Math.max(0, Math.floor(val)) : 0;
+        line.daysManual = true;
+        refreshLineUI(line);
+        return;
+      }
       let v = has ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(0, Math.floor(val))) : 0;
       if (has && val > MAX_CAMPAIGN_DAYS) { t.value = String(MAX_CAMPAIGN_DAYS); v = MAX_CAMPAIGN_DAYS; toast('أقصى مدة ٢٢ يوم — بعدها بند الإدارة الشهرية 8,000 ج.م'); }
       if (has && val < CAMPAIGN_MIN_DAYS) { t.value = String(CAMPAIGN_MIN_DAYS); v = CAMPAIGN_MIN_DAYS; toast('أقل مدة ٧ أيام — الأتعاب 2,500 ج.م'); }
@@ -3250,8 +3232,8 @@ document.addEventListener('change', e => {
     }
     return;
   }
-  if (d.price || d.budget || d.mediafee) {
-    const line = state.lines.find(l => l.id === (d.price || d.budget || d.mediafee));
+  if (d.budget || d.mediafee) {
+    const line = state.lines.find(l => l.id === (d.budget || d.mediafee));
     if (line) rerenderLine(line.id);
     return;
   }
