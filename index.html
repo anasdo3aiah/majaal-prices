@@ -826,7 +826,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v57</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v58</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -993,7 +993,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v57</span>
+    <span class="drawer__ver" id="buildVer">v58</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1104,7 +1104,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v57</span>
+      <span class="gate__ver">v58</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1115,7 +1115,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v57</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v58</span></div>
   </form>
 </div>
 
@@ -1139,7 +1139,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v57';
+const BUILD_ID = 'v58';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1338,6 +1338,10 @@ const EXTRA_ONLY = [ADS_CAMPAIGN_X, ADS_MONTHLY_X];
 /* المصروف الإعلاني بقى جوه بند الحملة وبند الشهري — مفيش بند منفصل.
    AD-001 وMB-002 وSM-011 مخفيين من الشاشة بس، وصفوفهم في الداتابيز زي ما هي. */
 const ADS_HIDDEN = ['AD-001', ADS_CAMPAIGN_X, ADS_MONTHLY_X];
+/* «إعداد وتهيئة حسابات منصة» بقى بند واحد (أنس، ٢٤ ديسمبر): SM-003 مخفي من الشاشة،
+   وSM-004 هو الظاهر — اسمه «إعداد وتهيئة حساب منصة» وبيسأل على اسم المنصة أصلاً.
+   الاتنين لسه في الداتابيز زي ما هي، مخفيين من العرض بس. */
+const SETUP_HIDDEN = ['SM-003'];
 const isExtraOnly = code => EXTRA_ONLY.indexOf(code) >= 0;
 /* بنود المنصة الإضافية: كل بند بياخد اسم منصة، وكل منصة بتبقى بند لوحده */
 const PLATFORM_CODES = [MGMT_ADD, 'SM-004', MGMT_OWN_OTHER, ADS_CAMPAIGN, ADS_MONTHLY];
@@ -1352,6 +1356,8 @@ const visibleCatalogue = () => CATALOGUE.filter(c => {
   if (MGMT_HIDDEN.indexOf(c.code) >= 0) return false;
   /* بند المصروف الإعلاني المنفصل وبنود «على منصة إضافية»: مخفية */
   if (ADS_HIDDEN.indexOf(c.code) >= 0) return false;
+  /* بند الإعداد المكرر: بند واحد بس ظاهر */
+  if (SETUP_HIDDEN.indexOf(c.code) >= 0) return false;
   /* إضافة منصة بتظهر بعد ما يبدأ أي مسار، وإضافة ميتا بعد مسار إدارة منصة بس */
   if (c.code === MGMT_ADD && !mgmtPath()) return false;
   if (c.code === MGMT_ADD_META && mgmtPath() !== 'B') return false;
@@ -1491,12 +1497,16 @@ function lineMath(line) {
     const monthly = !rate;
     const rawDays = Number(line.days) || 0;
     const days = monthly ? 30 : (rawDays > 0 ? Math.min(MAX_CAMPAIGN_DAYS, Math.max(CAMPAIGN_MIN_DAYS, rawDays)) : 0);
-    const fee = rate ? campaignFee(days) : base;
+    const feeBase = rate ? campaignFee(days) : base;
     const daily = Math.max(0, Number(line.daily) || 0);
     const net = daily * days;
+    /* الأتعاب = الأكبر بين أتعاب الأيام و٢٠٪ من صافي المصروف (أنس، ٢٤ ديسمبر) */
+    const feeBySpend = net * MB_FEE_RATE;
+    const fee = Math.max(feeBase, feeBySpend);
     const uplift = net * AD_UPLIFT_RATE;
     return {
-      kind: 'media', qty: 1, base, days, rate, monthly, daily, fee, net,
+      kind: 'media', qty: 1, base, days, rate, monthly, daily, fee, feeBase,
+      feeRule: feeBySpend > feeBase + 0.004 ? 'pct' : 'days', net,
       tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE, uplift,
       spend: net + uplift, total: fee + net + uplift,
       overridden: false
@@ -1722,7 +1732,7 @@ function catCtl(c) {
     </div>`;
   }
   /* كل بند متضاف ليه زائد وناقص — حتى اللي مرة واحدة، الزائد بيتقفل عنده */
-  const atMax = !isPkg && c.single && qty >= 1;
+  const atMax = !isPkg && qty >= maxQty({ code: c.code });
   return `<div class="cat-stepper" role="group" aria-label="الكمية">
       <button type="button" data-catdec="${esc(c.code)}" aria-label="أنقص واحد"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <span class="cat-stepper__n">${qty}</span>
@@ -2040,9 +2050,12 @@ function mediaRow(line) {
   const plat = isPlatformLine(line.code);
   const monthly = m.monthly;
   const daysTxt = monthly ? 'شهر (30 يوم)' : (m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا');
-  const feeTxt = monthly
-    ? `${fmtNum(m.fee)} ج.م ثابت — الشهر كله`
-    : `٢,٥٠٠ لحد ٧ أيام + ٣٥٠ لكل يوم زيادة — ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.fee)} ج.م`;
+  const dayFeeTxt = monthly
+    ? `8,000 ج.م ثابت — الشهر كله`
+    : `٢,٥٠٠ لحد ٧ أيام + ٣٥٠ لكل يوم زيادة — ${m.days} ${m.days <= 10 ? 'أيام' : 'يومًا'} = ${fmtNum(m.feeBase)} ج.م`;
+  const feeTxt = m.feeRule === 'pct'
+    ? `٢٠٪ من صافي المصروف ${fmtNum(m.net)} = ${fmtNum(m.fee)} ج.م — أعلى من ${fmtNum(m.feeBase)} ج.م`
+    : dayFeeTxt;
   return `
   <div class="line" data-line="${esc(line.id)}">
     ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب ثابتة</span><span class="chip">${monthly ? 'شهري' : 'المدة: <span data-chip-days>' + daysTxt + '</span>'}</span>`, m.total, null)}
@@ -2052,7 +2065,7 @@ function mediaRow(line) {
       </div>` : ''}
       <div class="sub-box__head"><span>المصروف اليومي اللي بتدفعه للمنصة</span><span>${monthly ? 'المدة' : 'مدة الحملة (أيام)'}</span></div>
       <div class="sub-box__grid">
-        <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
+        <input type="number" inputmode="numeric" min="100" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي">
         <span class="unit-suffix">ج.م / يوم</span>
         ${monthly
           ? `<span class="days-fixed">30 يوم</span>`
@@ -2122,7 +2135,7 @@ function googleRow(line) {
     <div class="sub-box">
       <div class="sub-box__head"><span>المبلغ اليومي اللي بتدفعه لجوجل</span><span>مدة الحملة (أيام)</span></div>
       <div class="sub-box__grid">
-        <input type="number" inputmode="numeric" min="0" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي لجوجل">
+        <input type="number" inputmode="numeric" min="100" step="50" value="${m.daily || ''}" data-daily="${esc(line.id)}" placeholder="مثال: 150" aria-label="المبلغ اليومي لجوجل">
         <span class="unit-suffix">ج.م / يوم</span>
         <input type="number" inputmode="numeric" min="1" value="${m.days || ''}" data-days="${esc(line.id)}" placeholder="7" aria-label="عدد أيام حملة جوجل">
         <span class="unit-suffix">يوم</span>
@@ -2846,9 +2859,8 @@ function addLine(code) {
   if (isPlatformLine(code)) {
     /* كل بند بيفتح بند لوحده: الحملة والشهري كمان — كل واحد بمنصته وأيامه ومصروفه */
     const id = uid();
-    const firstOfCode = !state.lines.some(l => !isPackageLine(l) && l.code === code);
-    /* أول بند في النوع بياخد «ميتا» جاهزة (الميديا بانج أصلاً ميتا) وبيتعدّل */
-    const plat = (isCampaignItem(code) && firstOfCode) ? 'ميتا' : '';
+    /* مفيش منصة مفروضة (أنس، ٢٤ ديسمبر): الحملة والشهري بيفتحوا بمنصة فاضية والسيلز يختار */
+    const plat = '';
     if (c.type === 'media') state.lines.push({ id, type: 'media', code, name: c.name, qty: 1, budget: 0, override: null, platform: plat, daily: 0, days: (CAMPAIGN_RATE[code] ? 10 : 30) });
     else state.lines.push({ id, type: 'service', code, name: c.name, qty: 1, price: c.price, platform: '' });
     afterLinesChange();
@@ -2860,6 +2872,7 @@ function addLine(code) {
   const existing = state.lines.find(l => l.code === code && !isPackageLine(l));
   if (existing) {
     if (c.type === 'service' || c.type === 'media') {
+      if (maxQty(existing) <= 1) { toast('البند ده مرة واحدة في العرض'); return; }
       existing.qty = Math.min(999, (Number(existing.qty) || 1) + 1);
       afterLinesChange();
       toast(`${c.name} — الكمية بقت ${existing.qty}`);
@@ -2905,7 +2918,8 @@ function addPackage() {
    الكمية: − و + والكمية الظاهرة، وصفر معناها إن البند يخرج من العرض
    ============================================================================ */
 /* بنود الإدارة: منصة واحدة بس لكل بند — التانية بتتسعّر من SM-002 (١٠٠٠) أو SM-006 (١٥٠٠) */
-const QTY_ONE = ['SM-007', 'SM-008'];
+/* «الخطة التسويقية» خطة واحدة للعلامة في الشهر (أنس، ٢٤ ديسمبر) */
+const QTY_ONE = ['SM-007', 'SM-008', 'MP-001'];
 function maxQty(line) {
   const c = line && byCode(line.code);
   if (line && isPlatformLine(line.code)) return 1;
@@ -3204,6 +3218,23 @@ document.addEventListener('change', e => {
   const t = e.target;
 
   const d = t.dataset || {};
+  if (d.daily) {
+    const line = state.lines.find(l => l.id === d.daily);
+    if (!line) return;
+    const raw = String(t.value).trim();
+    const v = Number(raw);
+    if (raw === '' || !Number.isFinite(v) || v <= 0) { line.daily = 0; refreshLineUI(line); return; }
+    if (v < 100) {
+      /* أقل مصروف إعلاني 100 ج.م في اليوم (أنس، ٢٤ ديسمبر) */
+      line.daily = 100; t.value = '100';
+      toast('أقل مصروف إعلاني 100 ج.م في اليوم');
+      refreshLineUI(line);
+      return;
+    }
+    line.daily = v;
+    refreshLineUI(line);
+    return;
+  }
   if (d.qty) {
     const line = state.lines.find(l => l.id === d.qty);
     if (!line) return;
