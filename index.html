@@ -365,7 +365,21 @@ body.show-preview .preview{display:block}
 .div-head__count{font-size:10.5pt;color:var(--muted);white-space:nowrap}
 .div-head__rule{flex:1;height:1px;background:var(--line);margin-inline:1mm}
 
-.item{padding:1.0mm 0 .85mm;border-bottom:1px dashed var(--line);break-inside:avoid}
+.item{padding:1.0mm 0 .85mm;border-bottom:1px dashed var(--line);break-inside:avoid;
+  display:grid;grid-template-columns:60mm minmax(0,1fr);column-gap:4mm;align-items:start;direction:ltr}
+/* عمود السعر على شمال البند: الأرقام بتتراص تحت بعضها (أنس، ٢٤ ديسمبر) */
+.item__main{grid-column:2;grid-row:1;min-width:0;direction:rtl}
+.item__side{grid-column:1;grid-row:1;direction:rtl;text-align:left;font-variant-numeric:tabular-nums}
+.sheet--en .item__main,.sheet--en .item__side{direction:ltr}
+.pkg-block > .pkg-tbl--doc,.pkg-block > .pkg-sum,.pkg-block > .pkg-note--doc{grid-column:1 / -1}
+/* تفصيلة البند عمود: كل رقم في سطر، والآخر إجمالي البند */
+.brk{display:flex;flex-direction:column;gap:.45mm}
+/* التفصيلة بخط أصغر، وإجمالي البند هو الرقم الكبير زي أي بند تاني */
+.brk__row{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;font-size:9.5pt;line-height:1.22;color:var(--ink-2)}
+.brk__row b{font-family:var(--f-disp);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:10pt}
+.brk__row i{display:block;font-style:normal;font-size:8.5pt;color:#6b7a90;line-height:1.15;margin-top:.2mm}
+.brk__row--total{margin-top:.7mm;padding-top:.7mm;border-top:1px solid var(--line-2);color:var(--ink);font-weight:600;font-size:10.5pt}
+.brk__row--total b{font-size:14pt;line-height:1.2}
 .item:last-of-type{border-bottom:0}
 .item__top{display:flex;align-items:baseline;justify-content:space-between;gap:4mm}
 .item__title{min-width:0}
@@ -377,7 +391,7 @@ body.show-preview .preview{display:block}
 .item__amount{text-align:end;flex:none;min-width:34mm}
 .item__qty{font-size:13pt;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
 .item__total{font-family:var(--f-disp);font-weight:800;font-size:14pt;font-variant-numeric:tabular-nums;line-height:1.25}
-.item__scope{font-size:11pt;line-height:1.35;color:#4a5a72;margin-top:1mm;max-width:176mm}
+.item__scope{font-size:11pt;line-height:1.35;color:#4a5a72;margin-top:1mm;max-width:100%}
 .item__scope-list{margin:.9mm 0 0;padding:0;list-style:none}
 .item__scope-list--2col{columns:2;column-gap:6mm}
 .item__scope-list li{position:relative;padding-right:3.6mm;font-size:11pt;line-height:1.3;color:#4a5a72;font-weight:400}
@@ -826,7 +840,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v59</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v60</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -993,7 +1007,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v59</span>
+    <span class="drawer__ver" id="buildVer">v60</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1104,7 +1118,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v59</span>
+      <span class="gate__ver">v60</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1115,7 +1129,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v59</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v60</span></div>
   </form>
 </div>
 
@@ -1139,7 +1153,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v59';
+const BUILD_ID = 'v60';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -2077,8 +2091,9 @@ function mediaRow(line) {
       </div>
       <div class="tier" data-out="calc">${mediaCalcText(m)}</div>
       <div class="fee-line">
-        <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
+        <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span>
+        ${m.net > 0 ? `<span class="sep">+</span><span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span>` : ''}
+        <span class="sep">=</span>
         <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
       ${monthly ? '' : `<div class="tier" style="font-size:11.5px">الأيام من ٧ لـ ٢٢. فوق ٢٢ يوم بيبقى بند الإدارة الشهرية 8,000 ج.م.</div>`}
@@ -2140,9 +2155,11 @@ function googleRow(line) {
       </div>
       <div class="tier" data-out="gcalc">${googleCalcText(m)}</div>
       <div class="fee-line">
-        <span>الأتعاب <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
+        <span>الأتعاب <b>${fmtNum(m.fee)}</b></span>
+        ${m.net > 0 ? `<span class="sep">+</span>
         <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
+        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span>` : ''}
+        <span class="sep">=</span>
         <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
     </div>
@@ -2353,7 +2370,7 @@ function sheetHTML() {
     </section>`;
 
   const blocks = DIVISIONS.map((div, i) => {
-    const lines = sortedLines(state.lines.filter(l => divisionOf(l) === div));
+    const lines = sortedLines(state.lines.filter(l => divisionOf(l) === div)).filter(docItemVisible);
     if (!lines.length) return '';
     const services = lines.filter(l => l.type !== 'adspend');
     const ads = lines.filter(l => l.type === 'adspend');
@@ -2500,6 +2517,17 @@ function stripAdUpliftNote(text) {
     .join('؛');
 }
 
+/* بند بيطلع في ورق العميل بس لو وراه بيانات حقيقية اتكتبت أو اتختارت —
+   البند الفاضي أو اللي بأرقام افتراضية ما بيطلعش خالص (أنس، ٢٤ ديسمبر) */
+function docItemVisible(line) {
+  const m = lineMath(line);
+  if (isPackageLine(line)) return m.total > 0;
+  if (m.kind === 'google') return m.days > 0 && (m.fee > 0 || m.net > 0);
+  if (m.kind === 'media') return m.fee > 0 || m.net > 0;
+  if (m.kind === 'adspend') return m.net > 0;
+  return m.total > 0;
+}
+
 function docItem(line) {
   if (line.type === 'package') return docPackage(line);
   if (line.code === GA_ADS) return docGoogle(line);
@@ -2521,48 +2549,44 @@ function docService(line) {
   const qtyText = m.qty > 1 ? `${m.qty} × ${fmtNum(m.unit)} ${docCur()}` : '';
   return `
   <div class="item">
-    <div class="item__top">
+    <div class="item__side">
+      <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
+      ${qtyText ? `<div class="item__qty">${qtyText}</div>` : ''}
+    </div>
+    <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
         ${docChips(c.code, itemUnit(c), `${isMgmtBase(line.code) && m.qty > 1 ? `<span class="item__chip item__chip--special">${T('بمحتوى مختلف', 'Different content')}</span>` : ''}${override ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : ''}`)}
       </div>
-      <div class="item__amount">
-        ${qtyText ? `<div class="item__qty">${qtyText}</div>` : ''}
-        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
-      </div>
+      <div class="item__scope"><span class="item__scope-label">${T('نطاق الخدمة:', 'Scope of service:')}</span>${scopeList(itemWhat(c))}</div>
     </div>
-    <div class="item__scope"><span class="item__scope-label">${T('نطاق الخدمة:', 'Scope of service:')}</span>${scopeList(itemWhat(c))}</div>
   </div>`;
 }
 
 function docMedia(line) {
   const c = byCode(line.code) || byCode('MB-001');
   const m = lineMath(line);
-  const calc = (m.daily > 0 && m.days > 0)
-    ? (isEN()
-        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
-        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
-    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
+  const netHint = (m.daily > 0 && m.days > 0)
+    ? `<i>(${isEN() ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days` : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم`})</i>`
+    : '';
   const scope = stripAdUpliftNote(itemWhat(c));
   return `
   <div class="item">
-    <div class="item__top">
+    <div class="item__side">
+      <div class="brk">
+        <div class="brk__row"><span>${T('الأتعاب', 'Fee')}</span><b>${fmtNum(m.fee)}</b></div>
+        ${m.net > 0 ? `<div class="brk__row"><span>${T('صافي المصروف', 'Net spend')} ${netHint}</span><b>${fmtNum(m.net)}</b></div>
+        <div class="brk__row"><span>${upliftLabel()}</span><b>${fmtNum(m.uplift)}</b></div>` : ''}
+        <div class="brk__row brk__row--total"><span>${T('إجمالي البند', 'Item total')}</span><b>${fmtNum(m.total)} ${docCur()}</b></div>
+      </div>
+    </div>
+    <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
         ${docChips(c.code, m.monthly ? T('شهري', 'Monthly') : T('حملة', 'Campaign'))}
       </div>
-      <div class="item__amount">
-        <div class="item__qty">${calc}</div>
-        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
-      </div>
+      ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
-    <div class="item__break">
-      <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
-      <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
-      <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
-    </div>
-    ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
   </div>`;
 }
 
@@ -2570,29 +2594,25 @@ function docAd(line) {
   const c = byCode('AD-001');
   const m = lineMath(line);
   const adScope = stripAdUpliftNote(itemWhat(c));
-  const calc = (m.daily > 0 && m.days > 0)
-    ? (isEN()
-        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
-        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
-    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
+  const netHint = (m.daily > 0 && m.days > 0)
+    ? `<i>(${isEN() ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days` : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم`})</i>`
+    : '';
   return `
   <div class="item" style="border-bottom:0">
-    <div class="item__top">
+    <div class="item__side">
+      <div class="brk">
+        ${m.net > 0 ? `<div class="brk__row"><span>${T('المصروف الصافي', 'Net spend')} ${netHint}</span><b>${fmtNum(m.net)}</b></div>
+        <div class="brk__row"><span>${upliftLabel()}</span><b>${fmtNum(m.uplift)}</b></div>` : ''}
+        <div class="brk__row brk__row--total"><span>${T('إجمالي المصروف الإعلاني', 'Ad spend total')}</span><b>${fmtNum(m.total)} ${docCur()}</b></div>
+      </div>
+    </div>
+    <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(itemName(c))}</div>
         ${docChips(c.code, T('صافي + 20%', 'Net + 20%'))}
       </div>
-      <div class="item__amount">
-        <div class="item__qty">${calc}</div>
-        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
-      </div>
+      ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
     </div>
-    <div class="item__break">
-      <span>${T('المصروف الصافي', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
-      <span>${T('إجمالي المصروف الإعلاني', 'Ad spend total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
-    </div>
-    ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
   </div>`;
 }
 
@@ -2600,31 +2620,27 @@ function docGoogle(line) {
   const c = byCode(line.code);
   if (!c) return '';
   const m = lineMath(line);
-  const calc = (m.daily > 0 && m.days > 0)
-    ? (isEN()
-        ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days = net ${docCur()} ${fmtNum(m.net)}`
-        : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم = صافي ${fmtNum(m.net)} ج.م`)
-    : (isEN() ? `net ${docCur()} ${fmtNum(m.net)}` : `صافي ${fmtNum(m.net)} ج.م`);
+  const netHint = (m.daily > 0 && m.days > 0)
+    ? `<i>(${isEN() ? `${docCur()} ${fmtNum(m.daily)}/day × ${m.days} days` : `${fmtNum(m.daily)} ج.م/يوم × ${m.days} يوم`})</i>`
+    : '';
   const scope = stripAdUpliftNote(itemWhat(c));
   return `
   <div class="item">
-    <div class="item__top">
+    <div class="item__side">
+      ${m.days > 0 ? `<div class="brk">
+        <div class="brk__row"><span>${T('الأتعاب', 'Fee')}</span><b>${fmtNum(m.fee)}</b></div>
+        ${m.net > 0 ? `<div class="brk__row"><span>${T('صافي المصروف', 'Net spend')} ${netHint}</span><b>${fmtNum(m.net)}</b></div>
+        <div class="brk__row"><span>${upliftLabel()}</span><b>${fmtNum(m.uplift)}</b></div>` : ''}
+        <div class="brk__row brk__row--total"><span>${T('إجمالي البند', 'Item total')}</span><b>${fmtNum(m.total)} ${docCur()}</b></div>
+      </div>` : `<div class="brk"><div class="brk__row"><span>${T('الأتعاب', 'Fee')}</span><b>${fmtNum(m.rate)} ${docCur()} / ${T('يوم', 'day')}</b></div></div>`}
+    </div>
+    <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(docLineName(line))}</div>
         ${docChips(c.code, itemUnit(c))}
       </div>
-      <div class="item__amount">
-        <div class="item__qty">${calc}</div>
-        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
-      </div>
+      ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
     </div>
-    <div class="item__break">
-      <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
-      <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
-      <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
-    </div>
-    ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
   </div>`;
 }
 
@@ -2640,13 +2656,13 @@ function docPackage(line) {
     </tr>`).join('');
   return `
   <div class="item pkg-block">
-    <div class="item__top">
+    <div class="item__side">
+      <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
+    </div>
+    <div class="item__main">
       <div class="item__title">
         <div class="item__name">${esc(enOr(PACKAGE.name, PACKAGE.nameEn))}</div>
         ${docChips('PKG', T('مدة الباقة: ', 'Package term: ') + durTxt, m.overridden ? `<span class="item__chip item__chip--special">${T('سعر خاص', 'Special price')}</span>` : '')}
-      </div>
-      <div class="item__amount">
-        <div class="item__total">${fmtNum(m.total)} ${docCur()}</div>
       </div>
     </div>
     <table class="pkg-tbl--doc">
