@@ -522,8 +522,9 @@ body.show-preview .preview{display:block}
 .pdfdoc .pdfsheet--mobile .doc-meta__rows{grid-template-columns:auto 1fr;font-size:8.5pt}
 .pdfdoc .pdfsheet--mobile .doc-client{flex-direction:column;gap:2mm}
 .pdfdoc .pdfsheet--mobile .item{grid-template-columns:1fr;direction:rtl}
-.pdfdoc .pdfsheet--mobile .item__side{grid-column:1;grid-row:1;text-align:right}
-.pdfdoc .pdfsheet--mobile .item__main{grid-column:1;grid-row:2}
+.pdfdoc .pdfsheet--mobile .item__title{grid-column:1;grid-row:1}
+.pdfdoc .pdfsheet--mobile .item__side{grid-column:1;grid-row:2;text-align:right}
+.pdfdoc .pdfsheet--mobile .item__main{grid-column:1;grid-row:3}
 .pdfdoc .pdfsheet--mobile .item__scope-list--2col{column-count:1}
 .pdfdoc .pdfsheet--mobile .brk{margin-inline-start:0}
 .pdfdoc .pdfsheet--mobile .div-head{gap:1.5mm}
@@ -535,8 +536,9 @@ body.print-mobile .sheet .doc-head{flex-direction:column;align-items:stretch;gap
 body.print-mobile .sheet .doc-brand__latin,body.print-mobile .sheet .doc-brand__title{white-space:nowrap}
 body.print-mobile .sheet .doc-client{flex-direction:column;gap:2mm}
 body.print-mobile .sheet .item{grid-template-columns:1fr;direction:rtl}
-body.print-mobile .sheet .item__side{grid-column:1;grid-row:1;text-align:right}
-body.print-mobile .sheet .item__main{grid-column:1;grid-row:2}
+body.print-mobile .sheet .item__title{grid-column:1;grid-row:1}
+body.print-mobile .sheet .item__side{grid-column:1;grid-row:2;text-align:right}
+body.print-mobile .sheet .item__main{grid-column:1;grid-row:3}
 body.print-mobile .sheet .item__scope-list--2col{column-count:1}
 body.print-mobile .sheet .brk{margin-inline-start:0}
 body.print-mobile .sheet .doc-totals__box{width:100%}
@@ -877,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v75</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v76</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1044,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v75</span>
+    <span class="drawer__ver" id="buildVer">v76</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1155,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v75</span>
+      <span class="gate__ver">v76</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1166,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v75</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v76</span></div>
   </form>
 </div>
 
@@ -1190,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v75';
+const BUILD_ID = 'v76';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -2736,6 +2738,15 @@ function docPackage(line) {
    المعاينة
    ============================================================================ */
 let rafPending = false;
+/* مقاس الموبايل: اسم البند وشرائحه فوق المبلغ — القارئ يعرف الرقم بيخص إيه قبل ما يقراه */
+function mobileItemOrder(root) {
+  if (!root || state.docFormat !== 'mobile') return;
+  Array.prototype.forEach.call(root.querySelectorAll('.item'), it => {
+    const t = it.querySelector('.item__title');
+    if (t && it.firstElementChild !== t) it.insertBefore(t, it.firstElementChild);
+  });
+}
+
 function scheduleSheet() {
   if (rafPending) return;
   rafPending = true;
@@ -2745,6 +2756,7 @@ function scheduleSheet() {
     sh.dir = isEN() ? 'ltr' : 'rtl';
     sh.classList.toggle('sheet--en', isEN());
     sh.innerHTML = sheetHTML();
+    mobileItemOrder(sh);
     fitSheet();
   });
 }
@@ -3593,6 +3605,7 @@ function buildPdfRoot() {
   sheet.innerHTML = sheetHTML();
   root.appendChild(sheet);
   document.body.appendChild(root);
+  mobileItemOrder(sheet);
   if (!en) wrapLtrRuns(sheet);      /* عزل النص اللاتيني جوه العربي — مش محتاجينه في الإنجليزي */
   normalizeArabicSpacing(sheet);
   return root;
@@ -3642,6 +3655,14 @@ function pdfBreakPlan(sheet, contentHmm) {
     let end = null;
     for (const y of pts) { if (y > start + 2 && y <= start + pageH) end = y; }
     if (end == null) end = start + pageH;
+    /* عنوان القسم/المجموعة ما ينفعش يبقى آخر حاجة في الصفحة:
+       لو القطع وقع بعد العنوان على طول (مفيش أي عنصر بينهم) نرجّع القطع لأول العنوان
+       عشان العنوان ينزل مع بنوده في الصفحة اللي بعدها */
+    const lastBand = bandPairs.filter(bp => bp.bottom <= end + 0.5).sort((a, b) => b.bottom - a.bottom)[0];
+    if (lastBand) {
+      const afterBand = tops.some(t => t > lastBand.bottom + 0.5 && t < end - 0.5);
+      if (!afterBand && lastBand.top > start + 2) end = lastBand.top;
+    }
     plan.push([start, end]);
     start = end;
   }
