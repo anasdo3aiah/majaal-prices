@@ -382,7 +382,7 @@ body.show-preview .preview{display:block}
 .sheet--en .brk__row > span{text-align:left;direction:ltr}
 .brk__row > b{flex:0 0 auto}
 /* التفصيلة بخط أصغر، وإجمالي البند هو الرقم الكبير زي أي بند تاني */
-.brk__row{display:flex;justify-content:space-between;align-items:flex-end;gap:2mm;font-size:9.5pt;line-height:1.22;color:var(--ink-2)}
+.brk__row{display:flex;justify-content:space-between;align-items:last baseline;gap:2mm;font-size:9.5pt;line-height:1.22;color:var(--ink-2)}
 .brk__row b{font-family:var(--f-disp);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:10pt}
 .brk__row i{display:block;font-style:normal;font-size:8.5pt;color:#6b7a90;line-height:1.15;margin-top:.2mm}
 .brk__row--total{margin-top:.7mm;padding-top:.7mm;border-top:1px solid var(--line-2);color:var(--ink);font-weight:600;font-size:10.5pt}
@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v80</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v81</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v80</span>
+    <span class="drawer__ver" id="buildVer">v81</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v80</span>
+      <span class="gate__ver">v81</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v80</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v81</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v80';
+const BUILD_ID = 'v81';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3727,6 +3727,17 @@ function pdfBreakPlan(sheet, contentHmm) {
       if (band != null) t = band;
     }
     if (t != null && t - s < 40 * PX_PER_MM) { plan[i - 1][1] = t; plan[i][0] = t; }
+  }
+  /* الملاحظات والفوتر: ننزلهم مع صفحة الإجمالي بس لو القطعة كلها تدخل
+     جوه الصفحة وبهامش سفلي محترم — غير كده نسيبهم مكانهم */
+  if (plan.length > 1) {
+    const li = plan.length - 1;
+    const tailH = totalH - plan[li][0];
+    const prevH = plan[li][0] - plan[li - 1][0];
+    if (prevH + tailH <= pageH - 10) {
+      plan[li - 1][1] = totalH;
+      plan.pop();
+    }
   }
   return plan;
 }
