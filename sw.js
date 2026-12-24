@@ -6,7 +6,7 @@
    - ولو ده تحديث: كل نافذة مفتوحة بتتعاد تحميلها فورًا، حتى لو الصفحة القديمة مفيهاش كود بيتابع التحديث.
    - version.json بيتقري من الشبكة على طول، عشان الصفحة تعرف إن فيه نسخة جديدة.
 */
-const CACHE = 'majaal-prices-v78';
+const CACHE = 'majaal-prices-v79';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
