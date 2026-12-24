@@ -1156,9 +1156,8 @@ const BRAND = {
 };
 
 const VAT_RATE = 0.14;        // ضريبة القيمة المضافة
-const AD_TAX_RATE = 0.14;     // الضريبة جوّه زيادة الـ20% بتاعة المصروف الإعلاني
-const AD_ADMIN_RATE = 0.06;   // الرسوم الإدارية جوّه نفس الزيادة
-const AD_UPLIFT_RATE = AD_TAX_RATE + AD_ADMIN_RATE;   // 20%
+/* الـ20% بتتحسب نسبة واحدة على صافي المصروف — مفيش تفصيل 14% + 6% (أنس، ٢٤ ديسمبر) */
+const AD_UPLIFT_RATE = 0.20;
 /* صيغة الـ20% اللي بتظهر للعميل: جملة واحدة بدل تفصيل ضريبة/مصاريف إدارية (أنس، ٢٤ ديسمبر) */
 const UPLIFT_LABEL = { ar: '(20%) مصاريف تشغيل وضريبة المنصات الإعلانية', en: '(20%) operating costs and ad platform tax' };
 const upliftLabel = () => isEN() ? UPLIFT_LABEL.en : UPLIFT_LABEL.ar;
@@ -1486,7 +1485,6 @@ function lineMath(line) {
     const net = daily * days;
     return {
       kind: 'adspend', net, daily, days,
-      tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE,
       uplift: net * AD_UPLIFT_RATE, total: net * (1 + AD_UPLIFT_RATE)
     };
   }
@@ -1510,7 +1508,7 @@ function lineMath(line) {
     return {
       kind: 'media', qty: 1, base, days, rate, monthly, daily, fee, feeBase,
       feeRule: feeBySpend > feeBase + 0.004 ? 'pct' : 'days', net,
-      tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE, uplift,
+      uplift,
       spend: net + uplift, total: fee + net + uplift,
       overridden: false
     };
@@ -1540,7 +1538,6 @@ function lineMath(line) {
     const uplift = net * AD_UPLIFT_RATE;
     return {
       kind: 'google', fee, rate, daily, days, net,
-      tax: net * AD_TAX_RATE, admin: net * AD_ADMIN_RATE,
       uplift, spend: net + uplift, total: fee + net + uplift
     };
   }
@@ -2185,8 +2182,6 @@ function syncAdOutputs(line) {
   const set = (key, html) => { const el = row.querySelector(`[data-out="${key}"]`); if (el) el.innerHTML = html; };
   set('calc', adCalcText(m));
   set('net', fmtNum(m.net));
-  set('tax', fmtNum(m.tax));
-  set('admin', fmtNum(m.admin));
   set('total', fmtNum(m.total) + ' ج.م');
 }
 
@@ -2811,8 +2806,6 @@ function syncMediaRow(row, m) {
   if (chipDays) chipDays.textContent = (m.days <= 10 ? m.days + ' أيام' : m.days + ' يومًا');
   const setOut = (k, v) => { const el = row.querySelector(`[data-out="${k}"]`); if (el) el.textContent = v; };
   setOut('net', fmtNum(m.net));
-  setOut('tax', fmtNum(m.tax));
-  setOut('admin', fmtNum(m.admin));
   setOut('total', fmtNum(m.total) + ' ج.م');
   const calcEl = row.querySelector('[data-out="calc"]');
   if (calcEl) calcEl.innerHTML = mediaCalcText(m);
