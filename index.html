@@ -877,7 +877,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v74</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v75</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1044,7 +1044,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v74</span>
+    <span class="drawer__ver" id="buildVer">v75</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1155,7 +1155,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v74</span>
+      <span class="gate__ver">v75</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1166,7 +1166,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v74</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v75</span></div>
   </form>
 </div>
 
@@ -1190,7 +1190,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v74';
+const BUILD_ID = 'v75';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1834,7 +1834,7 @@ function catRow(c, num) {
   const unitTxt = isRateCampaign(c.code) ? 'حملة' : c.unit;
   const typeChip = c.type === 'adspend'
     ? '<span class="chip chip--ad">مصروف إعلاني — مش أتعاب</span>'
-    : ((c.type === 'media' || c.code === GA_ADS) ? '<span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span>' : '');
+    : '';
   const priceTxt = c.price == null ? 'حسب الميزانية' : fmtNum(c.price);
   const n = catQty(c);
   const addedChip = n ? `<span class="chip chip--added">✓ مضاف${n > 1 ? ' · ' + n : ''}</span>` : '';
@@ -2186,7 +2186,7 @@ function googleRow(line) {
   const m = lineMath(line);
   return `
   <div class="line" data-line="${esc(line.id)}" style="border-color:#d6e2f0;background:#f7fafe">
-    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip chip--ad">أتعاب لها قاعدة ميزانية</span><span class="chip">${esc(c.unit)}</span>`, m.total, null)}
+    ${shellTop({ ...line, name: lineDisplayName(line) }, `<span class="chip line__code">${esc(c.code)}</span><span class="chip">${esc(c.unit)}</span>`, m.total, null)}
     <div class="sub-box">
       <div class="sub-box__head"><span>المبلغ اليومي اللي بتدفعه لجوجل</span><span>مدة الحملة (أيام)</span></div>
       <div class="sub-box__grid">
@@ -3622,8 +3622,12 @@ function pdfBreakPlan(sheet, contentHmm) {
   /* عنوان القسم/المجموعة والفاصل ما ينفعش يفضلوا لوحدهم في آخر صفحة:
      ممنوع نقطة قطع عند آخر سطر فيهم، فالقطع بيرجع للي قبلهم */
   const noBreakAfter = [];
+  const bandPairs = [];
   Array.prototype.forEach.call(sheet.querySelectorAll('.doc-sub, .div-head, .ad-sec__head, .doc-sep, .div-sub'), el => {
-    noBreakAfter.push(Math.round((el.getBoundingClientRect().bottom - baseTop) * 10) / 10);
+    const b = Math.round((el.getBoundingClientRect().bottom - baseTop) * 10) / 10;
+    const t = Math.round((el.getBoundingClientRect().top - baseTop) * 10) / 10;
+    noBreakAfter.push(b);
+    bandPairs.push({ top: t, bottom: b });
   });
   const bandBottom = y => noBreakAfter.some(n => Math.abs(n - y) < 0.9);
   const insideKeep = y => keep.some(k => y > k[0] + 0.8 && y < k[1] - 0.8);
@@ -3648,6 +3652,12 @@ function pdfBreakPlan(sheet, contentHmm) {
     const s = plan[i][0];
     let t = tops.find(y => y >= s - 0.5);
     /* لو أول عنصر بعد القطع هو نفسه آخر سطر في عنوان، نبدأ من العنوان نفسه */
+    /* لو فيه عنوان قسم بين نقطة القطع والعنصر اللي بعدها، القطع يرجع لقبل العنوان
+       عشان العنوان ما يفضلش لوحده في آخر الصفحة */
+    if (t != null) {
+      const orphan = bandPairs.filter(bp => bp.bottom > s + 0.5 && bp.bottom < t - 0.5).sort((a, b) => b.bottom - a.bottom)[0];
+      if (orphan) t = orphan.top;
+    }
     if (t != null && bandBottom(t)) {
       const band = Array.prototype.slice.call(sheet.querySelectorAll('.doc-sub, .div-head, .ad-sec__head, .doc-sep'))
         .map(el => Math.round((el.getBoundingClientRect().top - baseTop) * 10) / 10)
