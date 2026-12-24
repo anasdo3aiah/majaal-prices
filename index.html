@@ -365,7 +365,7 @@ body.show-preview .preview{display:block}
 .div-head__count{font-size:10.5pt;color:var(--muted);white-space:nowrap}
 .div-head__rule{flex:1;height:1px;background:var(--line);margin-inline:1mm}
 
-.item{padding:1.0mm 0 .85mm;border-bottom:1px dashed var(--line);break-inside:avoid;
+.item{padding:0.6mm 0 0.5mm;border-bottom:1px dashed var(--line);break-inside:avoid;
   display:grid;grid-template-columns:60mm minmax(0,1fr);column-gap:4mm;align-items:start;direction:ltr}
 /* عمود السعر على شمال البند: الأرقام بتتراص تحت بعضها (أنس، ٢٤ ديسمبر) */
 .item__main{grid-column:2;grid-row:1;min-width:0;direction:rtl}
@@ -376,7 +376,7 @@ body.show-preview .preview{display:block}
 .item__side .item__total{margin-bottom:.9mm}
 .item__sum{grid-column:1 / -1;text-align:left;font-family:var(--f-disp);font-weight:800;font-size:14pt;line-height:1.25;font-variant-numeric:tabular-nums;margin-top:1mm}
 .sheet--en .item__sum{text-align:left}
-.brk{display:flex;flex-direction:column;gap:.45mm;width:max-content;max-width:100%;margin-inline-start:auto;margin-top:5mm}
+.brk{display:flex;flex-direction:column;gap:.35mm;width:max-content;max-width:100%;margin-inline-start:auto;margin-top:3.2mm}
 .brk__row > span{flex:1 1 auto;min-width:0;text-align:right;direction:rtl}
 .brk__row + .brk__row{border-top:1px solid #dcd5c6;padding-top:.55mm}
 .sheet--en .brk__row > span{text-align:left;direction:ltr}
@@ -398,17 +398,17 @@ body.show-preview .preview{display:block}
 .item__amount{text-align:end;flex:none;min-width:34mm}
 .item__qty{font-size:13pt;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.3;font-weight:600}
 .item__total{font-family:var(--f-disp);font-weight:800;font-size:14pt;font-variant-numeric:tabular-nums;line-height:1.25}
-.item__scope{font-size:11pt;line-height:1.35;color:#4a5a72;margin-top:1mm;max-width:100%}
+.item__scope{font-size:11pt;line-height:1.26;color:#4a5a72;margin-top:1mm;max-width:100%}
 .item__scope-list{margin:.9mm 0 0;padding:0;list-style:none}
 .item__scope-list--2col{columns:2;column-gap:6mm}
-.item__scope-list li{position:relative;padding-right:3.6mm;font-size:11pt;line-height:1.3;color:#4a5a72;font-weight:400}
+.item__scope-list li{position:relative;padding-right:3.6mm;font-size:11pt;line-height:1.22;color:#4a5a72;font-weight:400}
 .item__scope-list li + li{margin-top:.08mm}
 .item__scope-label{display:block;font-weight:600;font-size:11pt;color:#33415c;margin-bottom:.6mm}
 .item__scope-list li::before{content:"•";position:absolute;right:0;top:0;color:var(--gold);font-weight:400}
 .item__break{display:flex;flex-wrap:wrap;gap:1.8mm 5mm;margin-top:1.6mm;padding:1.8mm 2.8mm;background:#f6f4ee;border-radius:1.4mm;font-size:13pt;color:var(--ink-2)}
 .item__break b{font-variant-numeric:tabular-nums;font-family:var(--f-disp)}
 .item__break .sep{color:var(--line-2)}
-.div-sub{display:flex;align-items:center;justify-content:space-between;gap:4mm;margin-top:1.8mm;padding:1.6mm 3mm;background:#f6f4ee;border-radius:1.6mm}
+.div-sub{display:flex;align-items:center;justify-content:space-between;gap:4mm;margin-top:1.1mm;padding:1.1mm 3mm;background:#f6f4ee;border-radius:1.6mm}
 .div-sub__label{font-size:11pt;color:var(--ink-2)}
 .div-sub__val{font-family:var(--f-disp);font-weight:800;font-size:14.5pt;font-variant-numeric:tabular-nums}
 
@@ -879,7 +879,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v81</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v83</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1046,7 +1046,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v81</span>
+    <span class="drawer__ver" id="buildVer">v83</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1157,7 +1157,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v81</span>
+      <span class="gate__ver">v83</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1168,7 +1168,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v81</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v83</span></div>
   </form>
 </div>
 
@@ -1192,7 +1192,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v81';
+const BUILD_ID = 'v83';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3653,6 +3653,30 @@ function repeatContinuationBands(sheet, plan, baseTop) {
   return added;
 }
 
+/* بنعيد التخطيط لحد ما النسخ تستقر: كل لفة بنشيل النسخ القديمة ونحطها من جديد
+   على بدايات الصفحات الجديدة، عشان ما تتكررش ولا تفضل في نص صفحة */
+function planWithContinuationBands(sheet, contentHmm, baseTop) {
+  let plan = pdfBreakPlan(sheet, contentHmm);
+  let prevSig = null;
+  for (let pass = 0; pass < 5; pass++) {
+    Array.prototype.forEach.call(sheet.querySelectorAll('.doc-sub--cont'), el => el.remove());
+    repeatContinuationBands(sheet, plan, baseTop);
+    const sig = Array.prototype.map.call(sheet.querySelectorAll('.doc-sub--cont'),
+      el => Math.round(el.getBoundingClientRect().top - baseTop)).join(',');
+    plan = pdfBreakPlan(sheet, contentHmm);
+    if (sig === prevSig) break;
+    prevSig = sig;
+  }
+  /* ضمانة أخيرة: أي نسخة مش واقفة على أول صفحة تتشال */
+  const starts = plan.map(p => p[0]);
+  let removed = false;
+  Array.prototype.forEach.call(sheet.querySelectorAll('.doc-sub--cont'), el => {
+    const t = el.getBoundingClientRect().top - baseTop;
+    if (!starts.some(s => Math.abs(s - t) < 3)) { el.remove(); removed = true; }
+  });
+  return removed ? pdfBreakPlan(sheet, contentHmm) : plan;
+}
+
 function pdfBreakPlan(sheet, contentHmm) {
   const baseTop = sheet.getBoundingClientRect().top;
   const totalH = Math.ceil(sheet.getBoundingClientRect().height);
@@ -3726,7 +3750,12 @@ function pdfBreakPlan(sheet, contentHmm) {
         .filter(y => y <= t + 0.9).sort((a, b) => b - a)[0];
       if (band != null) t = band;
     }
-    if (t != null && t - s < 40 * PX_PER_MM) { plan[i - 1][1] = t; plan[i][0] = t; }
+    /* القطع ما يعديش سعة الصفحة: أي زيادة كانت بتتقص من آخر الصفحة */
+    if (t != null) {
+      const cap = plan[i - 1][0] + pageH;
+      if (t > cap) t = cap;
+    }
+    if (t != null && t - s < 40 * PX_PER_MM && t > s) { plan[i - 1][1] = t; plan[i][0] = t; }
   }
   /* الملاحظات والفوتر: ننزلهم مع صفحة الإجمالي بس لو القطعة كلها تدخل
      جوه الصفحة وبهامش سفلي محترم — غير كده نسيبهم مكانهم */
@@ -3779,12 +3808,7 @@ async function makeQuotePdf() {
       scale, backgroundColor: '#ffffff', logging: false, useCORS: true,
       width, height: totalH, windowWidth: width, windowHeight: totalH, scrollX: 0, scrollY: 0
     });
-    let plan = pdfBreakPlan(sheet, contentH);
-    for (let pass = 0; pass < 3; pass++) {
-      const added = repeatContinuationBands(sheet, plan, rect.top);
-      plan = pdfBreakPlan(sheet, contentH);
-      if (!added) break;
-    }
+    const plan = planWithContinuationBands(sheet, contentH, rect.top);
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
     plan.forEach((pair, i) => {
       const y0 = pair[0], y1 = pair[1];
