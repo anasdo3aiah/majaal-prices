@@ -826,7 +826,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v58</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v59</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -993,7 +993,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v58</span>
+    <span class="drawer__ver" id="buildVer">v59</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1104,7 +1104,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v58</span>
+      <span class="gate__ver">v59</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1115,7 +1115,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v58</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v59</span></div>
   </form>
 </div>
 
@@ -1139,7 +1139,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v58';
+const BUILD_ID = 'v59';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -1159,6 +1159,9 @@ const VAT_RATE = 0.14;        // ضريبة القيمة المضافة
 const AD_TAX_RATE = 0.14;     // الضريبة جوّه زيادة الـ20% بتاعة المصروف الإعلاني
 const AD_ADMIN_RATE = 0.06;   // الرسوم الإدارية جوّه نفس الزيادة
 const AD_UPLIFT_RATE = AD_TAX_RATE + AD_ADMIN_RATE;   // 20%
+/* صيغة الـ20% اللي بتظهر للعميل: جملة واحدة بدل تفصيل ضريبة/مصاريف إدارية (أنس، ٢٤ ديسمبر) */
+const UPLIFT_LABEL = { ar: '(20%) مصاريف تشغيل وضريبة المنصات الإعلانية', en: '(20%) operating costs and ad platform tax' };
+const upliftLabel = () => isEN() ? UPLIFT_LABEL.en : UPLIFT_LABEL.ar;
 /* أيام الحملة: حملة الـ10 أيام = 10، والإدارة الشهرية = الشهر */
 const CAMPAIGN_DAYS = { 'MB-001': 10, 'MB-002': 10, 'SM-010': 30, 'SM-011': 30 };
 /* بنود الحملات: مدة ثابتة وأتعاب بقاعدة — مش سعر مفتوح */
@@ -1528,7 +1531,7 @@ function lineMath(line) {
   }
   if (line.code === GA_ADS) {
     /* جوجل (٢٤ ديسمبر): أتعاب ٥٠٠ ج.م لليوم × عدد الأيام، والأيام مفتوحة — مفيش حد أدنى ولا أقصى،
-       ومفيش نسخة شهرية. المصروف الإعلاني بتاعه منفصل (مبلغ يومي × نفس الأيام) وعليه 20% (14% ضريبة + 6% إداري). */
+       ومفيش نسخة شهرية. المصروف الإعلاني بتاعه منفصل (مبلغ يومي × نفس الأيام) وعليه 20%. */
     const rate = Math.max(0, Number(line.price) || 0);   /* أتعاب اليوم من الكتالوج */
     const daily = Math.max(0, Number(line.daily) || 0);
     const days = Math.max(0, Math.floor(Number(line.days) || 0));
@@ -2078,8 +2081,7 @@ function mediaRow(line) {
       <div class="tier" data-out="calc">${mediaCalcText(m)}</div>
       <div class="fee-line">
         <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>ضريبة 14% <b data-out="tax">${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-        <span>مصاريف إدارية 6% <b data-out="admin">${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
         <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
       ${monthly ? '' : `<div class="tier" style="font-size:11.5px">الأيام من ٧ لـ ٢٢. فوق ٢٢ يوم بيبقى بند الإدارة الشهرية 8,000 ج.م.</div>`}
@@ -2115,8 +2117,7 @@ function adRow(line) {
       <div class="tier" data-out="calc">${adCalcText(m)}</div>
       <div class="fee-line">
         <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>ضريبة 14% <b data-out="tax">${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-        <span>مصاريف إدارية 6% <b data-out="admin">${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
         <span>إجمالي المصروف الإعلاني <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
     </div>
@@ -2144,7 +2145,7 @@ function googleRow(line) {
       <div class="fee-line">
         <span>الأتعاب <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
         <span>صافي <b data-out="net">${fmtNum(m.net)}</b></span><span class="sep">+</span>
-        <span>20% <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
+        <span>${upliftLabel()} <b data-out="uplift">${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
         <span>إجمالي البند <b data-out="total">${fmtNum(m.total)} ج.م</b></span>
       </div>
     </div>
@@ -2203,8 +2204,8 @@ function renderSummary() {
   const hasAd = state.lines.some(l => l.type === 'adspend' || (lineMath(l).kind === 'media' && lineMath(l).spend > 0));
   const rows = [];
   rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي أتعاب الخدمات</span><span class="sum-row__val">${money(t.services)}</span></div>`);
-  if (hasAd) rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي المصروف الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.adNet)} + زيادة 20% = ${fmtNum(t.adUplift)})</span></span><span class="sum-row__val">${money(t.adTotal)}</span></div>`);
-  if (t.gSpend > 0) rows.push(`<div class="sum-row"><span class="sum-row__label">مصروف Google الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.gSpendNet)} + زيادة 20% = ${fmtNum(t.gSpendUplift)})</span></span><span class="sum-row__val">${money(t.gSpend)}</span></div>`);
+  if (hasAd) rows.push(`<div class="sum-row"><span class="sum-row__label">إجمالي المصروف الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.adNet)} + ${upliftLabel()} ${fmtNum(t.adUplift)})</span></span><span class="sum-row__val">${money(t.adTotal)}</span></div>`);
+  if (t.gSpend > 0) rows.push(`<div class="sum-row"><span class="sum-row__label">مصروف Google الإعلاني <span class="unit-suffix">(صافي ${fmtNum(t.gSpendNet)} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)})</span></span><span class="sum-row__val">${money(t.gSpend)}</span></div>`);
   if (t.discount > 0) rows.push(`<div class="sum-row sum-row--disc"><span class="sum-row__label">خصم ${t.discountMode === 'percent' ? fmtNum(t.discountRate * 100) + '%' : ''} <span class="unit-suffix">(على أتعاب ${fmtNum(t.discountBase)})</span></span><span class="sum-row__val">− ${money(t.discount)}</span></div>`);
   if (state.vat) rows.push(`<div class="sum-row sum-row--vat"><span class="sum-row__label">ضريبة القيمة المضافة 14% <span class="unit-suffix">(على إجمالي الفاتورة)</span></span><span class="sum-row__val">${money(t.vat)}</span></div>`);
   rows.push(`<div class="sum-row sum-row--total"><span class="sum-row__label">الإجمالي النهائي</span><span class="sum-row__val">${money(t.grand)}</span></div>`);
@@ -2437,13 +2438,13 @@ function sheetHTML() {
         </div>
         ${hasAd ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('إجمالي المصروف الإعلاني', 'Ad spend total')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)} + 20% ${fmtNum(t.adUplift)}` : `صافي ${fmtNum(t.adNet)} + زيادة 20% ${fmtNum(t.adUplift)}`}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.adNet)}` : `صافي ${fmtNum(t.adNet)}`} + ${upliftLabel()} ${fmtNum(t.adUplift)}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.adTotal)}</span>
         </div>` : ''}
         ${t.gSpend > 0 ? `<div class="tot-row tot-row--sub">
           <span class="tot-row__label">${T('مصروف Google الإعلاني', 'Google ad spend')}
-            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)} + 20% ${fmtNum(t.gSpendUplift)}` : `صافي ${fmtNum(t.gSpendNet)} + زيادة 20% ${fmtNum(t.gSpendUplift)}`}</span>
+            <span class="tot-row__hint">${isEN() ? `net ${fmtNum(t.gSpendNet)}` : `صافي ${fmtNum(t.gSpendNet)}`} + ${upliftLabel()} ${fmtNum(t.gSpendUplift)}</span>
           </span>
           <span class="tot-row__val">${fmtNum(t.gSpend)}</span>
         </div>` : ''}${discRow}
@@ -2495,7 +2496,7 @@ function scopeList(text) {
 }
 
 /* جملة شرح زيادة الـ20% جاية من الكتالوج («تُضاف زيادة 20% على المصروف الصافي …») ومش بتطبع مع العميل.
-   الـ20% نفسها بتفضل متطبّعة في البند وفي الإجمالي، وتفصيلها (ضريبة 14% + مصاريف إدارية 6%) في سطر الحساب. */
+   الـ20% نفسها بتفضل متطبّعة في البند وفي الإجمالي، وبانها بسطر واحد: «(20%) مصاريف تشغيل وضريبة المنصات الإعلانية». */
 function stripAdUpliftNote(text) {
   return String(text || '').split('؛').map(x => x.trim())
     .filter(x => x && !/زيادة\s*20\s*%/.test(x))
@@ -2563,8 +2564,7 @@ function docMedia(line) {
     <div class="item__break">
       <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
       <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
       <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
     </div>
     ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
@@ -2594,8 +2594,7 @@ function docAd(line) {
     </div>
     <div class="item__break">
       <span>${T('المصروف الصافي', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
       <span>${T('إجمالي المصروف الإعلاني', 'Ad spend total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
     </div>
     ${adScope ? `<div class="item__scope">${scopeList(adScope)}</div>` : ''}
@@ -2627,8 +2626,7 @@ function docGoogle(line) {
     <div class="item__break">
       <span>${T('الأتعاب', 'Fee')} <b>${fmtNum(m.fee)}</b></span><span class="sep">+</span>
       <span>${T('صافي المصروف', 'Net spend')} <b>${fmtNum(m.net)}</b></span><span class="sep">+</span>
-      <span>${T('ضريبة 14%', 'Tax 14%')} <b>${fmtNum(m.tax)}</b></span><span class="sep">+</span>
-      <span>${T('مصاريف إدارية 6%', 'Admin fees 6%')} <b>${fmtNum(m.admin)}</b></span><span class="sep">=</span>
+      <span>${upliftLabel()} <b>${fmtNum(m.uplift)}</b></span><span class="sep">=</span>
       <span>${T('إجمالي البند', 'Item total')} <b>${fmtNum(m.total)}</b> ${docCur()}</span>
     </div>
     ${scope ? `<div class="item__scope">${scopeList(scope)}</div>` : ''}
