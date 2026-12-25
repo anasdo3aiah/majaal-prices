@@ -580,6 +580,30 @@ body.print-mobile .sheet .tot-row--grand .tot-row__label{white-space:nowrap}
 .pdfdoc .pkg-note--doc{margin-top:1.2mm;line-height:1.5}
 .pdfdoc .pkg-block .item__top{padding-bottom:0}
 .pdfdoc .item{padding:1.0mm 0 .85mm}
+/* ==== RHYTHM-BEGIN (auto) ==== */
+/* إيقاع رأسي مضبوط لورقة الـ PDF: البنود تفضل كاملة، وما يبقاش فراغ كبير في آخر الصفحة.
+   كل القيم دي مسافات (حشو/هوامش) أو ارتفاع سطر — مفيش مقاس خط واحد متغيّر.
+   --rh بيتظبط من الـ JS لكل عرض على حدة (شوف rhythmPlanOk). */
+.pdfdoc .item{padding:calc(0.34mm * var(--rh,1)) 0 calc(0.29mm * var(--rh,1))}
+.pdfdoc .item__name{line-height:1.11}
+.pdfdoc .item__chips{margin-top:calc(0.51mm * var(--rh,1))}
+.pdfdoc .item__scope{margin-top:calc(0.32mm * var(--rh,1))}
+.pdfdoc .item__scope-label{margin-bottom:calc(0.24mm * var(--rh,1))}
+.pdfdoc .item__scope-list{margin-top:calc(0.3mm * var(--rh,1))}
+.pdfdoc .item__scope-list li{line-height:1.13}
+.pdfdoc .doc-sub{margin-top:calc(1.28mm * var(--rh,1));margin-bottom:calc(0.34mm * var(--rh,1))}
+.pdfdoc .div-block{margin-top:calc(1.51mm * var(--rh,1))}
+.pdfdoc .doc-head{padding-bottom:calc(3.04mm * var(--rh,1))}
+.pdfdoc .doc-client{margin-top:calc(2.12mm * var(--rh,1))}
+.pdfdoc .doc-client__cell{padding:calc(1.68mm * var(--rh,1)) 3.4mm}
+.pdfdoc .doc-client__value{min-height:4.2mm}
+.pdfdoc .brk{margin-top:calc(1.72mm * var(--rh,1))}
+.pdfdoc .doc-sep{height:calc(1.9mm * var(--rh,1));margin-top:calc(1.56mm * var(--rh,1))}
+.pdfdoc .doc-totals{margin-top:calc(1.88mm * var(--rh,1))}
+.pdfdoc .doc-notes{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
+.pdfdoc .doc-foot{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
+.pdfdoc .tot-row{padding:calc(0.9mm * var(--rh,1)) 0}
+/* ==== RHYTHM-END ==== */
 .pdfdoc .item__scope{line-height:1.28}
 .pdfdoc .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* ===== إضافات: باقة، ميديا باينج، مصروف إعلاني، إعدادات الضريبة ===== */
@@ -900,6 +924,30 @@ body.gate-open{overflow:hidden}
   color:#6b5a2b;font-size:12.5px;line-height:1.55}
 .gate__foot{margin-top:16px;font-size:11.5px;color:var(--muted,#6b7785);text-align:center}
 
+/* ==== RHYTHM-BEGIN (auto) ==== */
+/* نفس الإيقاع في الطباعة من المتصفح، عشان الورقة تطلع زي الـ PDF */
+@media print{
+.item{padding:calc(0.34mm * var(--rh,1)) 0 calc(0.29mm * var(--rh,1))}
+.item__name{line-height:1.11}
+.item__chips{margin-top:calc(0.51mm * var(--rh,1))}
+.item__scope{margin-top:calc(0.32mm * var(--rh,1))}
+.item__scope-label{margin-bottom:calc(0.24mm * var(--rh,1))}
+.item__scope-list{margin-top:calc(0.3mm * var(--rh,1))}
+.item__scope-list li{line-height:1.13}
+.doc-sub{margin-top:calc(1.28mm * var(--rh,1));margin-bottom:calc(0.34mm * var(--rh,1))}
+.div-block{margin-top:calc(1.51mm * var(--rh,1))}
+.doc-head{padding-bottom:calc(3.04mm * var(--rh,1))}
+.doc-client{margin-top:calc(2.12mm * var(--rh,1))}
+.doc-client__cell{padding:calc(1.68mm * var(--rh,1)) 3.4mm}
+.doc-client__value{min-height:4.2mm}
+.brk{margin-top:calc(1.72mm * var(--rh,1))}
+.doc-sep{height:calc(1.9mm * var(--rh,1));margin-top:calc(1.56mm * var(--rh,1))}
+.doc-totals{margin-top:calc(1.88mm * var(--rh,1))}
+.doc-notes{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
+.doc-foot{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
+.tot-row{padding:calc(0.9mm * var(--rh,1)) 0}
+}
+/* ==== RHYTHM-END ==== */
 </style>
 </head>
 <body class="doc-hidden">
@@ -910,7 +958,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v96</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v97</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1077,7 +1125,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v96</span>
+    <span class="drawer__ver" id="buildVer">v97</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1183,7 +1231,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v96</span>
+      <span class="gate__ver">v97</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1194,7 +1242,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v96</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v97</span></div>
   </form>
 </div>
 
@@ -1218,7 +1266,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v96';
+const BUILD_ID = 'v97';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3804,6 +3852,23 @@ function pdfBreakPlan(sheet, contentHmm) {
   return plan;
 }
 
+/* ==== RHYTHM-FIT (auto) ==== */
+/* المسافات بتتظبط على قد الورقة: بنبدأ بالإيقاع الأوسع، ولو ملخص العرض
+   (الإجماليات + الملاحظات + الفوتر) ما دخلش كامل في آخر صفحة، أو فضل فراغ
+   كبير في آخر أي صفحة، بنضيّق المسافات درجة درجة لحد ما يظبط.
+   المسافات بس اللي بتتغيّر (حشو/هوامش/ارتفاع سطر) — مقاس الخط زي ما هو. */
+function rhythmPlanOk(sheet, plan, contentHmm, baseTop) {
+  const pageH = contentHmm * PX_PER_MM;
+  const H = Math.ceil(sheet.getBoundingClientRect().height);
+  const tailEl = sheet.querySelector('.doc-totals');
+  const tailTop = tailEl ? (tailEl.getBoundingClientRect().top - baseTop) : H;
+  /* الملخص ما يتقطعش بين صفحتين */
+  if (plan.slice(0, -1).some(p => p[1] > tailTop + 0.5 && p[1] < H - 0.5)) return false;
+  /* ولا صفحة تفضل فيها فراغ كبير في آخرها */
+  const maxWaste = Math.max.apply(null, plan.map(p => pageH - (p[1] - p[0])));
+  return maxWaste <= pageH * 0.35;
+}
+
 function pdfFileName() {
   const base = [state.no || 'عرض سعر', state.client || state.company || ''].filter(Boolean).join(' - ');
   /* لغة العرض على اسم الملف: -AR للعربي و-EN للإنجليزي */
@@ -3831,13 +3896,26 @@ async function makeQuotePdf() {
     pdfSheet.classList.toggle('pdfsheet--mobile', state.docFormat === 'mobile');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const sheet = pdfSheet;
-    const rect = sheet.getBoundingClientRect();
+    let rect = sheet.getBoundingClientRect();
     const width = Math.ceil(rect.width);
-    const totalH = Math.ceil(rect.height);
+    let totalH = Math.ceil(rect.height);
     if (!width || !totalH) throw new Error('layout');
     let scale = 2.5;
     while (width * totalH * scale * scale > 12000000 && scale > 1.4) scale -= 0.25;
-    const plan = planWithContinuationBands(sheet, contentH, rect.top);
+    /* الإيقاع الرأسي: أوسع مسافات تخلّي ملخص العرض كامل في آخر صفحة، ومن غير فراغ كبير */
+    let rh = 1;
+    sheet.style.setProperty('--rh', String(rh));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    rect = sheet.getBoundingClientRect();
+    let plan = planWithContinuationBands(sheet, contentH, rect.top);
+    for (let i = 0; i < 6 && !rhythmPlanOk(sheet, plan, contentH, rect.top); i++) {
+      rh = Math.max(0.66, Math.round((rh - 0.06) * 100) / 100);
+      sheet.style.setProperty('--rh', String(rh));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      rect = sheet.getBoundingClientRect();
+      plan = planWithContinuationBands(sheet, contentH, rect.top);
+    }
+    totalH = Math.ceil(sheet.getBoundingClientRect().height);
     const pageHpx = contentH * PX_PER_MM;
     const cw = Math.ceil(rect.width);
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [fmt.w, fmt.h], orientation: 'portrait', compress: true });
