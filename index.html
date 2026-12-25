@@ -603,7 +603,9 @@ body.print-mobile .sheet .tot-row--grand .tot-row__label{white-space:nowrap}
 .pdfdoc .doc-notes{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
 .pdfdoc .doc-foot{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
 .pdfdoc .tot-row{padding:calc(0.9mm * var(--rh,1)) 0}
+.pdfdoc .doc-sub--cont-compact{background:none;border-radius:0;padding:0 0 0.5mm;margin:0 0 0.6mm;font-size:8pt;font-weight:600;line-height:1.15;color:#7a5312;text-align:left;border-bottom:1px solid var(--line-2)}
 /* ==== RHYTHM-END ==== */
+
 .pdfdoc .item__scope{line-height:1.28}
 .pdfdoc .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* ===== إضافات: باقة، ميديا باينج، مصروف إعلاني، إعدادات الضريبة ===== */
@@ -924,6 +926,7 @@ body.gate-open{overflow:hidden}
   color:#6b5a2b;font-size:12.5px;line-height:1.55}
 .gate__foot{margin-top:16px;font-size:11.5px;color:var(--muted,#6b7785);text-align:center}
 
+
 /* ==== RHYTHM-BEGIN (auto) ==== */
 /* نفس الإيقاع في الطباعة من المتصفح، عشان الورقة تطلع زي الـ PDF */
 @media print{
@@ -946,6 +949,7 @@ body.gate-open{overflow:hidden}
 .doc-notes{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
 .doc-foot{margin-top:calc(1.84mm * var(--rh,1));padding-top:calc(1.28mm * var(--rh,1))}
 .tot-row{padding:calc(0.9mm * var(--rh,1)) 0}
+.doc-sub--cont-compact{background:none;border-radius:0;padding:0 0 0.5mm;margin:0 0 0.6mm;font-size:8pt;font-weight:600;line-height:1.15;color:#7a5312;text-align:left;border-bottom:1px solid var(--line-2)}
 }
 /* ==== RHYTHM-END ==== */
 </style>
@@ -958,7 +962,7 @@ body.gate-open{overflow:hidden}
     <div class="brand__text">
       <span class="brand__name">مجال</span>
       <span class="brand__sub">Majaal Prices</span>
-      <span class="brand__meta"><b id="topVer">v97</b><i id="topWho">مش مسجل</i></span>
+      <span class="brand__meta"><b id="topVer">v98</b><i id="topWho">مش مسجل</i></span>
     </div>
   </div>
   <div class="appbar__actions">
@@ -1125,7 +1129,7 @@ body.gate-open{overflow:hidden}
   </div>
   <div class="drawer__foot">
     <span class="drawer__who" id="whoami">—</span>
-    <span class="drawer__ver" id="buildVer">v97</span>
+    <span class="drawer__ver" id="buildVer">v98</span>
     <span class="drawer__acts">
       <button class="btn btn--ghost btn--sm" type="button" id="btnAdmin" hidden>الإدارة</button>
       <button class="btn btn--ghost btn--sm" type="button" id="btnLogout">خروج</button>
@@ -1231,7 +1235,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__brand">
       <div class="gate__mark" aria-hidden="true">م</div>
       <div><b>مجال</b><span>MAJAAL PRICES</span></div>
-      <span class="gate__ver">v97</span>
+      <span class="gate__ver">v98</span>
     </div>
     <h1>تسجيل الدخول</h1>
     <p>قائمة الأسعار متاحة لفريق مجال فقط.</p>
@@ -1242,7 +1246,7 @@ body.gate-open{overflow:hidden}
     <div class="gate__err" id="gateErr" hidden></div>
     <div class="gate__note" id="gateNote" hidden></div>
     <button class="gate__btn" id="gateBtn" type="submit">دخول</button>
-    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v97</span></div>
+    <div class="gate__foot">مجال — عرض سعر · <span id="gateVer">v98</span></div>
   </form>
 </div>
 
@@ -1266,7 +1270,7 @@ CATALOGUE.sort((x, y) => (x.order || 999) - (y.order || 999));
 
 /* رقم النسخة اللي في الصفحة دي. لازم يطابق version.json اللي على السيرفر —
    الصفحة بتسأل عليه كل دقيقة، ولو اتغيّر بتعمل تحديث وتعيد التحميل لوحدها. */
-const BUILD_ID = 'v97';
+const BUILD_ID = 'v98';
 
 /* سطر الختام في فوتر العرض — نص واحد لكل لغة، يتغيّر من هنا بس */
 const FOOTER_CLOSING = { ar: 'شكرًا لثقتكم', en: 'Thank you for your trust' };
@@ -3722,7 +3726,13 @@ function repeatContinuationBands(sheet, plan, baseTop) {
     const clone = owner.cloneNode(true);
     clone.dataset.cont = '1';
     clone.classList.add('doc-sub--cont');
-    clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + (isEN() ? ' (cont.)' : ' (تابع)');
+    /* الإنجليزي: لابل متابعة صغير بسطر واحد بدل الباند الكامل */
+    if (isEN()) {
+      clone.classList.add('doc-sub--cont-compact');
+      clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + ' (continued)';
+    } else {
+      clone.textContent = owner.textContent.replace(/\s+/g, ' ').trim() + ' (تابع)';
+    }
     first.parentElement.insertBefore(clone, first);
     added++;
   }
@@ -3866,7 +3876,30 @@ function rhythmPlanOk(sheet, plan, contentHmm, baseTop) {
   if (plan.slice(0, -1).some(p => p[1] > tailTop + 0.5 && p[1] < H - 0.5)) return false;
   /* ولا صفحة تفضل فيها فراغ كبير في آخرها */
   const maxWaste = Math.max.apply(null, plan.map(p => pageH - (p[1] - p[0])));
-  return maxWaste <= pageH * 0.35;
+  if (maxWaste > pageH * 0.35) return false;
+  /* أي قسم بيكمل على صفحة جديدة لازم يبقى عنوانه (تابع) كامل فوق أول بند فيها،
+     مش متقطوع عند حد الصفحة */
+  return continuationOk(sheet, plan, baseTop);
+}
+
+function continuationOk(sheet, plan, baseTop) {
+  const bands = Array.prototype.slice.call(sheet.querySelectorAll('.doc-sub'));
+  const items = Array.prototype.slice.call(sheet.querySelectorAll('.item'));
+  const topOf = el => el.getBoundingClientRect().top - baseTop;
+  for (let i = 1; i < plan.length; i++) {
+    const b = plan[i][0];
+    const first = items.find(it => topOf(it) >= b - 0.5);
+    if (!first) continue;
+    const owner = bandForItem(first, bands);
+    if (!owner) continue;
+    const ownerBottom = owner.getBoundingClientRect().bottom - baseTop;
+    const startedBefore = items.some(it => { const t = topOf(it); return t > ownerBottom + 0.5 && t < b - 0.5; });
+    if (!startedBefore) continue;
+    const prev = first.previousElementSibling;
+    if (!prev || !prev.dataset || prev.dataset.cont !== '1') return false;
+    if (Math.abs(topOf(prev) - b) > 0.75) return false;
+  }
+  return true;
 }
 
 function pdfFileName() {
@@ -3908,8 +3941,8 @@ async function makeQuotePdf() {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     rect = sheet.getBoundingClientRect();
     let plan = planWithContinuationBands(sheet, contentH, rect.top);
-    for (let i = 0; i < 6 && !rhythmPlanOk(sheet, plan, contentH, rect.top); i++) {
-      rh = Math.max(0.66, Math.round((rh - 0.06) * 100) / 100);
+    for (let i = 0; i < 8 && !rhythmPlanOk(sheet, plan, contentH, rect.top); i++) {
+      rh = Math.max(0.6, Math.round((rh - 0.05) * 100) / 100);
       sheet.style.setProperty('--rh', String(rh));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       rect = sheet.getBoundingClientRect();
